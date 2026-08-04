@@ -1,0 +1,30 @@
+spring:
+  datasource:
+    hikari:
+      maximum-pool-size: 20
+      minimum-idle: 5
+  jpa:
+    show-sql: false
+  rabbitmq:
+    listener:
+      simple:
+        retry:
+          enabled: true
+          initial-interval: 2s
+          max-attempts: 3
+          multiplier: 2.0
+          max-interval: 30s
+        default-requeue-rejected: false
+
+logging:
+  level:
+    com.saas.platform: INFO
+    org.springframework.security: WARN
+
+# Static-review follow-up: base application.yml defaults stripe.webhook.secret to the well-known
+# placeholder "whsec_test" when STRIPE_WEBHOOK_SECRET is unset, which would let anyone forge a
+# validly-signed webhook against a prod deployment that forgot to set the env var. No default here
+# - if STRIPE_WEBHOOK_SECRET is missing in prod, startup fails fast instead of running insecurely.
+stripe:
+  webhook:
+    secret: ${STRIPE_WEBHOOK_SECRET:?STRIPE_WEBHOOK_SECRET must be set in production}

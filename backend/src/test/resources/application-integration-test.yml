@@ -1,0 +1,47 @@
+spring:
+  datasource:
+    hikari:
+      maximum-pool-size: 5
+      minimum-idle: 1
+  jpa:
+    hibernate:
+      ddl-auto: none
+    show-sql: false
+  rabbitmq:
+    listener:
+      simple:
+        acknowledge-mode: auto
+        retry:
+          enabled: true
+          initial-interval: 500ms
+          max-attempts: 3
+          multiplier: 2.0
+          max-interval: 10s
+          stateless: true
+        default-requeue-rejected: false
+    template:
+      retry:
+        enabled: false
+  flyway:
+    enabled: false
+
+jwt:
+  secret: "integration-test-secret-key-that-is-at-least-32-bytes-long"
+  expiration-ms: 3600000
+
+stripe:
+  webhook:
+    secret: "whsec_test_secret"
+
+STRIPE_SECRET_KEY: "sk_test_dummy"
+
+app:
+  mail:
+    from: "noreply@example.test"
+  frontend-url: "http://localhost:3000"
+
+logging:
+  level:
+    com.saas.platform: DEBUG
+    org.testcontainers: INFO
+    org.springframework.amqp: WARN

@@ -1,0 +1,61 @@
+services:
+  - type: web
+    name: saas-backend
+    runtime: java
+    plan: standard
+    buildCommand: ./mvnw clean package -DskipTests
+    startCommand: java -jar target/saas-platform-0.0.1-SNAPSHOT.jar
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: JAVA_OPTS
+        value: -XX:+UseContainerSupport -XX:MaxRAMPercentage=75.0 -Dspring.profiles.active=prod
+      - key: SPRING_DATASOURCE_URL
+        fromDatabase:
+          name: saas-db
+          property: connectionString
+      - key: SPRING_DATASOURCE_USERNAME
+        fromDatabase:
+          name: saas-db
+          property: user
+      - key: SPRING_DATASOURCE_PASSWORD
+        fromDatabase:
+          name: saas-db
+          property: password
+      - key: SPRING_DATA_REDIS_HOST
+        fromService:
+          type: redis
+          name: saas-redis
+          property: host
+      - key: SPRING_DATA_REDIS_PORT
+        fromService:
+          type: redis
+          name: saas-redis
+          property: port
+      - key: SPRING_RABBITMQ_HOST
+        fromService:
+          type: pserv
+          name: saas-rabbitmq
+          property: host
+      - key: SPRING_RABBITMQ_PORT
+        fromService:
+          type: pserv
+          name: saas-rabbitmq
+          property: port
+      - key: STRIPE_WEBHOOK_SECRET
+        generateValue: true
+      - key: SERVER_PORT
+        value: 10000
+      - key: MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE
+        value: health,info,metrics
+      - key: LOGGING_LEVEL_COM_SAAS
+        value: INFO
+
+databases:
+  - name: saas-db
+    plan: standard
+    ipAllowList: []
+
+redis:
+  - name: saas-redis
+    plan: starter
+    maxmemoryPolicy: allkeys-lru
