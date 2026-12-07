@@ -5,8 +5,9 @@ import { useMemo, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { Link } from 'react-router-dom'
 import { z } from 'zod'
-import { EmptyState, PageHeader, SkeletonPanel } from '@/components/common'
+import { EmptyState, ErrorState, PageHeader, SkeletonPanel } from '@/components/common'
 import { api } from '@/lib/api'
+import { toast } from 'sonner'
 
 type Ticket = {
   id: string
@@ -29,9 +30,9 @@ type Ticket = {
   responseDueAt: string | null
   resolutionDueAt: string | null
 }
-type TicketPage = { content: Ticket[]; number: number; totalPages: number }
+type TicketPage = { content: Ticket[]; number: number; totalPages: number; totalElements: number }
 
-const statuses = ['NEW', 'OPEN', 'ASSIGNED', 'IN_PROGRESS', 'WAITING_FOR_CUSTOMER', 'RESOLVED', 'CLOSED']
+const statuses = ['NEW', 'OPEN', 'ASSIGNED', 'IN_PROGRESS', 'WAITING_FOR_CUSTOMER', 'ON_HOLD', 'RESOLVED', 'CLOSED', 'REOPENED']
 const createTicketSchema = z.object({
   title: z.string().min(1).max(500),
   description: z.string().min(1),
@@ -52,23 +53,27 @@ export default function TicketList() {
   const [priority, setPriority] = useState('')
   const [category, setCategory] = useState('')
   const [department, setDepartment] = useState('')
+  const [assignee, setAssignee] = useState('')
+  const [page, setPage] = useState(0)
   const [hasAttachment, setHasAttachment] = useState('')
   const [overdue, setOverdue] = useState('')
   const [selected, setSelected] = useState<string[]>([])
   const [draggingId, setDraggingId] = useState<string | null>(null)
   const queryClient = useQueryClient()
-  const query = new URLSearchParams({ size: '100' })
-  if (q) query.set('q', q)
-  if (status) query.set('status', status)
-  if (priority) query.set('priority', priority)
-  if (category) query.set('category', category)
-  if (department) query.set('department', department)
-  if (hasAttachment) query.set('hasAttachment', hasAttachment)
-  if (overdue) query.set('overdue', overdue)
-  const { data, isLoading } = useQuery<TicketPage>({
-    queryKey: ['tickets', q, status, priority, category, department, hasAttachment, overdue],
-    queryFn: async () => (await api.get(`/tickets?${query.toString()}`)).data
+  const params = new URLSearchParams({ size: '20', page: String(page), sort: 'updatedAt,desc' })
+  if (q) params.set('q', q)
+  if (status) params.set('status', status)
+  if (priority) params.set('priority', priority)
+  if (category) params.set('category', category)
+  if (department) params.set('department', department)
+  if (assignee) params.set('assignedTo', assignee)
+  if (hasAttachment) params.set('hasAttachment', hasAttachment)
+  if (overdue) params.set('overdue', overdue)
+  const ticketsQuery = useQuery<TicketPage>({
+    queryKey: ['tickets', q, status, priority, category, department, assignee, hasAttachment, overdue, page],
+    queryFn: async () => (await api.get(`/tickets?${params.toString()}`)).data
   })
+  const agents = useQuery<Array<{ id: string; name: string }>>({ queryKey: ['ticket-agents'], queryFn: async () => (await api.get('/tickets/agents')).data })
   const moveTicket = useMutation({
     mutationFn: ({ id, nextStatus }: { id: string; nextStatus: string }) => api.patch(`/tickets/${id}/status`, { status: nextStatus }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['tickets'] })
@@ -80,6 +85,8 @@ export default function TicketList() {
       queryClient.invalidateQueries({ queryKey: ['tickets'] })
     }
   })
+  const data = ticketsQuery.data
+  const isLoading = ticketsQuery.isLoading
   const tickets = data?.content ?? []
   const grouped = useMemo(() => Object.fromEntries(statuses.map((group) => [group, tickets.filter((ticket) => ticket.status === group)])), [tickets])
 
@@ -87,13 +94,14 @@ export default function TicketList() {
     <div className="space-y-6">
       <PageHeader eyebrow="Support workspace" title="Tickets" description="A production queue for triage, assignment, SLA response, and customer resolution." actions={<button onClick={() => setIsCreateOpen(true)} className="inline-flex items-center gap-2 rounded-2xl bg-indigo-500 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-indigo-500/20"><Plus size={16} /> New ticket</button>} />
       <div className="grid gap-3 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm dark:border-white/10 dark:bg-zinc-900 lg:grid-cols-[1fr_13rem_13rem_13rem]">
-        <div className="flex items-center gap-2 rounded-xl bg-slate-50 px-3 py-2 dark:bg-white/5"><Search size={17} className="text-slate-400" /><input value={q} onChange={(event) => setQ(event.target.value)} placeholder="Search ID, title, customer, tags" className="w-full bg-transparent text-sm outline-none" /></div>
-        <div className="flex items-center gap-2 rounded-xl bg-slate-50 px-3 py-2 dark:bg-white/5"><Filter size={17} className="text-slate-400" /><select value={status} onChange={(event) => setStatus(event.target.value)} className="w-full bg-transparent text-sm outline-none"><option value="">All statuses</option>{statuses.map((value) => <option key={value} value={value}>{label(value)}</option>)}</select></div>
-        <select value={priority} onChange={(event) => setPriority(event.target.value)} className="rounded-xl bg-slate-50 px-3 py-2 text-sm outline-none dark:bg-white/5"><option value="">All priorities</option><option value="URGENT">Urgent</option><option value="HIGH">High</option><option value="MEDIUM">Medium</option><option value="LOW">Low</option></select>
-        <select value={overdue} onChange={(event) => setOverdue(event.target.value)} className="rounded-xl bg-slate-50 px-3 py-2 text-sm outline-none dark:bg-white/5"><option value="">SLA state</option><option value="true">Overdue</option><option value="false">On track</option></select>
-        <input value={category} onChange={(event) => setCategory(event.target.value)} placeholder="Category" className="rounded-xl bg-slate-50 px-3 py-2 text-sm outline-none dark:bg-white/5" />
-        <input value={department} onChange={(event) => setDepartment(event.target.value)} placeholder="Department" className="rounded-xl bg-slate-50 px-3 py-2 text-sm outline-none dark:bg-white/5" />
-        <select value={hasAttachment} onChange={(event) => setHasAttachment(event.target.value)} className="rounded-xl bg-slate-50 px-3 py-2 text-sm outline-none dark:bg-white/5"><option value="">Attachments</option><option value="true">Has attachment</option><option value="false">No attachment</option></select>
+        <div className="flex items-center gap-2 rounded-xl bg-slate-50 px-3 py-2 dark:bg-white/5"><Search size={17} className="text-slate-400" /><input value={q} onChange={(event) => { setQ(event.target.value); setPage(0) }} placeholder="Search ID, title, customer, tags" className="w-full bg-transparent text-sm outline-none" /></div>
+        <div className="flex items-center gap-2 rounded-xl bg-slate-50 px-3 py-2 dark:bg-white/5"><Filter size={17} className="text-slate-400" /><select value={status} onChange={(event) => { setStatus(event.target.value); setPage(0) }} className="w-full bg-transparent text-sm outline-none"><option value="">All statuses</option>{statuses.map((value) => <option key={value} value={value}>{label(value)}</option>)}</select></div>
+        <select value={priority} onChange={(event) => { setPriority(event.target.value); setPage(0) }} className="rounded-xl bg-slate-50 px-3 py-2 text-sm outline-none dark:bg-white/5"><option value="">All priorities</option><option value="URGENT">Urgent</option><option value="HIGH">High</option><option value="MEDIUM">Medium</option><option value="LOW">Low</option></select>
+        <select value={overdue} onChange={(event) => { setOverdue(event.target.value); setPage(0) }} className="rounded-xl bg-slate-50 px-3 py-2 text-sm outline-none dark:bg-white/5"><option value="">SLA state</option><option value="true">Overdue</option><option value="false">On track</option></select>
+        <input value={category} onChange={(event) => { setCategory(event.target.value); setPage(0) }} placeholder="Category" className="rounded-xl bg-slate-50 px-3 py-2 text-sm outline-none dark:bg-white/5" />
+        <input value={department} onChange={(event) => { setDepartment(event.target.value); setPage(0) }} placeholder="Department" className="rounded-xl bg-slate-50 px-3 py-2 text-sm outline-none dark:bg-white/5" />
+        <select value={assignee} onChange={(event) => { setAssignee(event.target.value); setPage(0) }} className="rounded-xl bg-slate-50 px-3 py-2 text-sm outline-none dark:bg-white/5"><option value="">All assignees</option>{(agents.data ?? []).map((agent) => <option key={agent.id} value={agent.id}>{agent.name}</option>)}</select>
+        <select value={hasAttachment} onChange={(event) => { setHasAttachment(event.target.value); setPage(0) }} className="rounded-xl bg-slate-50 px-3 py-2 text-sm outline-none dark:bg-white/5"><option value="">Attachments</option><option value="true">Has attachment</option><option value="false">No attachment</option></select>
       </div>
       {selected.length > 0 && (
         <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-indigo-200 bg-indigo-50 p-3 text-sm dark:border-indigo-500/20 dark:bg-indigo-500/10">
@@ -105,7 +113,7 @@ export default function TicketList() {
         </div>
       )}
 
-      {isLoading ? <SkeletonPanel rows={6} /> : tickets.length ? (
+      {ticketsQuery.isError ? <ErrorState onRetry={() => ticketsQuery.refetch()} /> : isLoading ? <SkeletonPanel rows={6} /> : tickets.length ? (
         <div className="grid gap-4 overflow-x-auto pb-2 xl:grid-cols-6">
           {statuses.map((group) => (
             <section
@@ -128,6 +136,7 @@ export default function TicketList() {
           ))}
         </div>
       ) : <EmptyState title="No tickets match this view" description="Create a ticket or adjust filters to see customer conversations." action={<button onClick={() => setIsCreateOpen(true)} className="rounded-2xl bg-indigo-500 px-4 py-2 text-sm font-semibold text-white">Create ticket</button>} />}
+      {!isLoading && !ticketsQuery.isError && data && data.totalPages > 1 && <div className="flex items-center justify-between text-sm text-slate-500"><span>Page {data.number + 1} of {data.totalPages} · {data.totalElements} tickets</span><div className="flex gap-2"><button disabled={page === 0} onClick={() => setPage((value) => Math.max(0, value - 1))} className="rounded-lg border px-3 py-2 disabled:opacity-40">Previous</button><button disabled={page + 1 >= data.totalPages} onClick={() => setPage((value) => value + 1)} className="rounded-lg border px-3 py-2 disabled:opacity-40">Next</button></div></div>}
       {isCreateOpen && <NewTicketModal onClose={() => setIsCreateOpen(false)} />}
     </div>
   )
@@ -162,7 +171,7 @@ function TicketCard({ ticket, selected, onToggle, onDragStart }: { ticket: Ticke
 function NewTicketModal({ onClose }: { onClose: () => void }) {
   const queryClient = useQueryClient()
   const { register, handleSubmit, formState: { errors } } = useForm<CreateTicketValues>({ resolver: zodResolver(createTicketSchema), defaultValues: { priority: 'MEDIUM', category: 'General', department: 'Support' } })
-  const mutation = useMutation({ mutationFn: async (values: CreateTicketValues) => (await api.post('/tickets', values)).data, onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['tickets'] }); onClose() } })
+  const mutation = useMutation({ mutationFn: async (values: CreateTicketValues) => (await api.post('/tickets', values)).data, onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['tickets'] }); toast.success('Ticket created'); onClose() }, onError: () => toast.error('Could not create ticket') })
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm">

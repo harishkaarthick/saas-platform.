@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Bot, Check, Clock, Code2, Download, GitMerge, Loader2, Lock, Pause, Paperclip, Pencil, RotateCcw, Send, Tag, Trash2, UserPlus, Zap } from 'lucide-react'
+import { Check, Clock, Code2, Download, GitMerge, Loader2, Lock, Pause, Paperclip, RotateCcw, Send, Tag, Trash2, UserPlus, Zap } from 'lucide-react'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { Link, useNavigate, useParams } from 'react-router-dom'
@@ -42,9 +42,8 @@ export default function TicketDetail() {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const [mode, setMode] = useState<'reply' | 'note'>('reply')
-  const [draft, setDraft] = useState('Thanks for the details. I reviewed the conversation and will follow up with the next step shortly.')
   const [actionError, setActionError] = useState('')
-  const { register, handleSubmit, reset, setValue } = useForm<z.infer<typeof replySchema>>({ resolver: zodResolver(replySchema) })
+  const { register, handleSubmit, reset } = useForm<z.infer<typeof replySchema>>({ resolver: zodResolver(replySchema) })
   const ticket = useQuery<Ticket>({ queryKey: ['ticket', id], queryFn: async () => (await api.get(`/tickets/${id}`)).data })
   const messages = useQuery<Message[]>({ queryKey: ['ticket-messages', id], queryFn: async () => (await api.get(`/tickets/${id}/messages`)).data })
   const activities = useQuery<Activity[]>({ queryKey: ['ticket-activities', id], queryFn: async () => (await api.get(`/tickets/${id}/activities`)).data })
@@ -68,6 +67,11 @@ export default function TicketDetail() {
       queryClient.invalidateQueries({ queryKey: ['ticket', id] })
       queryClient.invalidateQueries({ queryKey: ['ticket-activities', id] })
     },
+    onError: (error) => setActionError(errorMessage(error))
+  })
+  const updatePriority = useMutation({
+    mutationFn: (priority: string) => api.patch(`/tickets/${id}/priority`, { priority }),
+    onSuccess: () => { setActionError(''); queryClient.invalidateQueries({ queryKey: ['ticket', id] }); queryClient.invalidateQueries({ queryKey: ['ticket-activities', id] }) },
     onError: (error) => setActionError(errorMessage(error))
   })
   const runAction = useMutation({
@@ -196,7 +200,7 @@ export default function TicketDetail() {
             </div>
             <textarea placeholder={mode === 'note' ? 'Add an internal note for agents...' : 'Write a customer reply with markdown support...'} {...register('content')} className="min-h-36 w-full resize-none rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none focus:border-indigo-500 dark:border-white/10 dark:bg-white/5" />
             <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-              <div className="flex gap-2 text-slate-500"><Paperclip size={18} /><Code2 size={18} /><Bot size={18} /></div>
+              <div className="flex gap-2 text-slate-500"><Paperclip size={18} /><Code2 size={18} /></div>
               <button disabled={sendMessage.isPending} className="inline-flex items-center gap-2 rounded-2xl bg-indigo-500 px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60">{sendMessage.isPending ? <Loader2 className="animate-spin" size={16} /> : <Send size={16} />} Send {mode === 'note' ? 'note' : 'reply'}</button>
             </div>
           </form>
@@ -205,7 +209,7 @@ export default function TicketDetail() {
         <aside className="space-y-4">
           <Panel title="Ticket information">
             <Info label="Status" value={<select value={item.status} onChange={(event) => updateStatus.mutate(event.target.value)} className="rounded-xl bg-transparent text-right outline-none">{statuses.map((value) => <option key={value} value={value}>{value.replace(/_/g, ' ')}</option>)}</select>} />
-            <Info label="Priority" value={<PriorityBadge value={item.priority} />} />
+            <Info label="Priority" value={<select value={item.priority} onChange={(event) => updatePriority.mutate(event.target.value)} disabled={updatePriority.isPending} className="rounded-xl bg-transparent text-right outline-none"><option value="LOW">Low</option><option value="MEDIUM">Medium</option><option value="HIGH">High</option><option value="URGENT">Urgent</option></select>} />
             <Info label="Category" value={item.category} />
             <Info label="Department" value={item.department} />
             <Info label="Assigned" value={item.assignedAgentName ?? 'Unassigned'} />
@@ -233,14 +237,7 @@ export default function TicketDetail() {
             </div>
           </Panel>
 
-          <Panel title="AI copilot">
-            <textarea value={draft} onChange={(event) => setDraft(event.target.value)} className="min-h-32 w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none dark:border-white/10 dark:bg-white/5" />
-            <div className="mt-3 flex gap-2">
-              <button aria-label="Accept draft" onClick={() => sendMessage.mutate(draft)} className="rounded-xl bg-emerald-500 p-2 text-white"><Check size={16} /></button>
-              <button aria-label="Edit draft" onClick={() => setValue('content', draft)} className="rounded-xl border border-slate-200 p-2 dark:border-white/10"><Pencil size={16} /></button>
-              <button aria-label="Discard draft" onClick={() => setDraft('')} className="rounded-xl border border-slate-200 p-2 text-red-500 dark:border-white/10"><Trash2 size={16} /></button>
-            </div>
-          </Panel>
+          <Panel title="AI summary"><p className="text-sm text-slate-500">No AI summary is available for this ticket.</p></Panel>
 
           <Panel title="Tags and attachments">
             <div className="flex flex-wrap gap-2">{(item.tags || '').split(',').filter(Boolean).map((tag) => <span key={tag} className="rounded-full bg-slate-100 px-2.5 py-1 text-xs dark:bg-white/10"><Tag size={12} className="mr-1 inline" />{tag.trim()}</span>)}</div>
@@ -293,11 +290,6 @@ function Info({ label, value }: { label: string; value: React.ReactNode }) {
 
 function Action({ icon: Icon, label, active, tone, disabled, onClick }: { icon: any; label: string; active?: boolean; tone?: 'red'; disabled?: boolean; onClick?: () => void }) {
   return <button type="button" disabled={disabled} onClick={onClick} className={`inline-flex items-center gap-2 rounded-2xl border px-3 py-2 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50 ${active ? 'border-indigo-500 bg-indigo-500 text-white' : tone === 'red' ? 'border-red-200 text-red-600 dark:border-red-500/20' : 'border-slate-200 bg-white dark:border-white/10 dark:bg-zinc-900'}`}><Icon size={16} />{label}</button>
-}
-
-function PriorityBadge({ value }: { value: string }) {
-  const tone = value === 'URGENT' ? 'bg-red-500/10 text-red-500' : value === 'HIGH' ? 'bg-amber-500/10 text-amber-500' : 'bg-indigo-500/10 text-indigo-500'
-  return <span className={`rounded-full px-2 py-1 text-xs font-medium ${tone}`}>{value}</span>
 }
 
 function Sla({ label, value }: { label: string; value: string | null }) {
