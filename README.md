@@ -193,6 +193,21 @@ cd backend && ./mvnw spring-boot:run -Dspring-boot.run.profiles=dev
 cd frontend && npm install && npm run dev
 ```
 
+### Demo workspace
+
+After starting the backend with the `dev` or `demo` profile, the idempotent seed creates the `Support Demo` workspace and its sample tickets, team, billing history, API usage, audit events, and AI job records. The seed is excluded whenever the `prod` profile is active.
+
+Login at `http://localhost:5173/login` with:
+
+- Email: `owner@demo.example.com`
+- Password: `DemoSupport123!`
+
+The same demo password is used for the seeded admin, agent, and member accounts. These credentials are for local demonstration only.
+
+To run the seed with the demo profile, start the backend with `-Dspring-boot.run.profiles=demo`.
+
+See [docs/screenshots/README.md](docs/screenshots/README.md) for the six page capture checklist.
+
 ## Deployment
 
 | Component | Platform | Config File |
