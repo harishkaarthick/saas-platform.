@@ -715,11 +715,11 @@ export function SettingsPage() {
                   <div className="mt-2 flex items-center gap-3">
                     <input
                       type="color"
-                      value={settings.data?.brandColor ?? '#635BFF'}
+                      value={settings.data?.brandColor ?? '#106EBE'}
                       onChange={(event) => updateSettings.mutate({ brandColor: event.target.value })}
                       className="h-11 w-14 cursor-pointer rounded-xl border border-slate-200 bg-transparent dark:border-white/10"
                     />
-                    <span className="text-sm text-slate-500">{settings.data?.brandColor ?? '#635BFF'}</span>
+                    <span className="text-sm text-slate-500">{settings.data?.brandColor ?? '#106EBE'}</span>
                   </div>
                 </label>
               </div>

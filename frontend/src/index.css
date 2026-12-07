@@ -5,12 +5,10 @@
 :root {
   --white-lilac: 248 248 249;
   --deep-navy: 17 20 57;
-  --primary: 99 91 255;
-  --primary-hex: #635BFF;
-  --sky: 56 189 248;
-  --soft-cyan: 128 233 255;
-  --soft-violet: 139 124 255;
-  --soft-pink: 255 128 181;
+  --primary: 16 110 190;
+  --primary-hex: #106EBE;
+  --mint: 15 252 190;
+  --sky: var(--mint);
   --white: 255 255 255;
   --border: 231 232 239;
   --secondary-text: 102 112 133;
@@ -19,7 +17,7 @@
   --foreground: var(--deep-navy);
   --surface: var(--white);
   --muted: var(--secondary-text);
-  --brand-gradient: linear-gradient(115deg, rgb(var(--soft-cyan)) 0%, rgb(var(--soft-violet)) 45%, rgb(var(--soft-pink)) 100%);
+  --brand-gradient: linear-gradient(115deg, rgb(var(--primary)) 0%, rgb(var(--mint)) 100%);
 
   --slate-50: var(--white-lilac);
   --slate-100: 242 243 246;

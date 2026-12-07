@@ -18,9 +18,9 @@ export default {
         muted: 'rgb(var(--muted) / <alpha-value>)',
         ring: 'rgb(var(--primary) / <alpha-value>)',
         primary: {
-          50: '#EFFBFF', 100: '#DDF8FF', 200: '#BDEFFF', 300: '#80E9FF',
-          400: '#38BDF8', 500: 'rgb(var(--primary) / <alpha-value>)',
-          600: '#5148E8', 700: '#111439', 800: '#111439', 900: '#111439',
+          50: '#EAF4FB', 100: '#D5E9F7', 200: '#ABD3EF', 300: '#80BDE7',
+          400: '#398FCB', 500: 'rgb(var(--primary) / <alpha-value>)',
+          600: '#0D5D9F', 700: '#0B4A7F', 800: '#0C3150', 900: '#111439',
           DEFAULT: 'rgb(var(--primary) / <alpha-value>)'
         },
         slate: {
@@ -42,9 +42,9 @@ export default {
           950: '#111439'
         },
         sky: {
-          400: '#7DD3FC',
+          400: '#68FFD7',
           500: 'rgb(var(--sky) / <alpha-value>)',
-          600: '#0EA5E9'
+          600: '#00D9A1'
         }
       },
       backgroundImage: {
