@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { isAxiosError } from 'axios'
 import { CheckCircle2, Eye, EyeOff, Loader2, Mail, ShieldCheck, UserPlus, XCircle } from 'lucide-react'
 import { FormEvent, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
@@ -54,10 +55,10 @@ export default function AcceptInvitePage() {
       toast.success('Invitation accepted successfully.')
       navigate('/workspace')
     },
-    onError: (error: any) => {
-      const message = error?.response?.data?.error ?? 'Could not accept this invitation.'
+    onError: (error: unknown) => {
+      const message = isAxiosError<{ error?: string }>(error) ? error.response?.data?.error ?? 'Could not accept this invitation.' : 'Could not accept this invitation.'
       toast.error(message)
-      if (error?.response?.status === 409 && String(message).toLowerCase().includes('already exists')) {
+      if (isAxiosError(error) && error.response?.status === 409 && String(message).toLowerCase().includes('already exists')) {
         navigate(`/login?redirect=${encodeURIComponent(redirect)}`)
       }
     }
@@ -69,14 +70,13 @@ export default function AcceptInvitePage() {
       toast.success('Invitation declined.')
       navigate('/login')
     },
-    onError: (error: any) => {
-      toast.error(error?.response?.data?.error ?? 'Could not decline this invitation.')
+    onError: (error: unknown) => {
+      toast.error(isAxiosError<{ error?: string }>(error) ? error.response?.data?.error ?? 'Could not decline this invitation.' : 'Could not decline this invitation.')
     }
   })
 
-  const error = invite.error as any
-  const status = error?.response?.status
-  const errorMessage = error?.response?.data?.error
+  const status = isAxiosError(invite.error) ? invite.error.response?.status : undefined
+  const errorMessage = isAxiosError<{ error?: string }>(invite.error) ? invite.error.response?.data?.error : undefined
   const invitedEmail = invite.data?.email
   const signedInAsWrongEmail = Boolean(authToken && userEmail && invitedEmail && userEmail.toLowerCase() !== invitedEmail.toLowerCase())
 

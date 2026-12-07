@@ -60,14 +60,14 @@ function App() {
       <Route path="/api-keys" element={<ProtectedPage roles={["OWNER", "ADMIN"]}><ApiKeyManagement /></ProtectedPage>} />
       <Route path="/users" element={<ProtectedPage roles={["SUPER_ADMIN", "SECURITY_ADMIN", "OWNER", "ADMIN"]}><UserManagementPage /></ProtectedPage>} />
       <Route path="/billing" element={<ProtectedPage><BillingPage /></ProtectedPage>} />
-      <Route path="/subscription" element={<ProtectedPage><ProductPage title="Subscription Management" description="Upgrade plans, manage limits, review renewal details, and monitor usage." type="billing" /></ProtectedPage>} />
+      <Route path="/subscription" element={<Navigate to="/billing" replace />} />
       <Route path="/profile" element={<ProtectedPage><ProfilePage /></ProtectedPage>} />
       <Route path="/workspace" element={<ProtectedPage><WorkspacePage /></ProtectedPage>} />
       <Route path="/settings" element={<ProtectedPage><SettingsPage /></ProtectedPage>} />
-      <Route path="/notifications" element={<ProtectedPage><ProductPage title="Notifications" description="Unread alerts, delivery preferences, routing rules, and notification history." type="notifications" /></ProtectedPage>} />
+      <Route path="/notifications" element={<ProtectedPage><ProductPage title="Notifications" description="Workspace notifications and delivery preferences." type="coming-soon" /></ProtectedPage>} />
       <Route path="/audit-logs" element={<ProtectedPage roles={["SUPER_ADMIN", "SECURITY_ADMIN", "OWNER", "ADMIN"]}><AuditLogsPage /></ProtectedPage>} />
       <Route path="/integrations" element={<ProtectedPage roles={["OWNER", "ADMIN"]}><ProductPage title="Integrations" description="Manage signed outbound webhooks and review real workspace activity." type="integrations" /></ProtectedPage>} />
-      <Route path="/team" element={<ProtectedPage><ProductPage title="Team Management" description="Invite teammates, assign roles, audit access, and manage groups." type="users" /></ProtectedPage>} />
+      <Route path="/team" element={<Navigate to="/users" replace />} />
       <Route path="/organization" element={<ProtectedPage><OrganizationPage /></ProtectedPage>} />
       <Route path="/api-docs" element={<ProtectedPage><ApiDocsPage /></ProtectedPage>} />
 

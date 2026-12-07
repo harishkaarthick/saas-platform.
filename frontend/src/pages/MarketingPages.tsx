@@ -3,8 +3,6 @@ import { ArrowRight, Bot, Check, ChevronDown, Globe2, Lock, Mail, Rocket, Shield
 import { Link } from 'react-router-dom'
 import { useTheme } from '@/contexts/ThemeContext'
 
-const logos = ['Northstar', 'Helio', 'Capsule', 'Orbit', 'Mercury']
-
 function MarketingNav() {
   const { resolvedTheme, toggleTheme } = useTheme()
   return (
@@ -85,25 +83,21 @@ export function HomePage() {
                   Explore platform
                 </Link>
               </div>
-              <div className="mt-10 flex flex-wrap items-center gap-6 text-sm text-slate-500 dark:text-slate-400">
-                <span className="text-2xl font-semibold text-slate-950 dark:text-white">12,480+</span> active customers
-                <span className="text-2xl font-semibold text-slate-950 dark:text-white">99.99%</span> API uptime
-              </div>
             </motion.div>
             <motion.div initial={{ opacity: 0, y: 22 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="relative">
               <div className="rounded-2xl border border-white/70 bg-white/90 p-4 shadow-2xl shadow-slate-300/40 backdrop-blur dark:border-white/10 dark:bg-zinc-900/80 dark:shadow-black/40">
                 <div className="mb-4 flex items-center justify-between">
                   <div>
                     <p className="text-sm font-semibold">Revenue intelligence</p>
-                    <p className="text-xs text-slate-500">Live production dashboard</p>
+                    <p className="text-xs text-slate-500">Illustrative workspace preview</p>
                   </div>
-                  <div className="rounded-full bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-500">Healthy</div>
+                  <div className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-500 dark:bg-white/10">Preview</div>
                 </div>
                 <div className="grid gap-3 sm:grid-cols-3">
-                  {['MRR $84.2k', 'Tickets 1,284', 'API 4.8M'].map((item) => (
+                  {['Revenue', 'Tickets', 'API usage'].map((item) => (
                     <div key={item} className="rounded-2xl bg-slate-50 p-4 dark:bg-white/5">
-                      <p className="text-xs text-slate-500">{item.split(' ')[0]}</p>
-                      <p className="mt-1 text-xl font-semibold">{item.split(' ').slice(1).join(' ')}</p>
+                      <p className="text-xs text-slate-500">{item}</p>
+                      <p className="mt-1 text-xl font-semibold">Sample data</p>
                     </div>
                   ))}
                 </div>
@@ -122,17 +116,17 @@ export function HomePage() {
                 </div>
               </div>
               <motion.div animate={{ y: [0, -12, 0] }} transition={{ duration: 4, repeat: Infinity }} className="absolute -left-5 top-20 hidden rounded-2xl border border-white/70 bg-white p-4 shadow-xl dark:border-white/10 dark:bg-zinc-900 md:block">
-                <p className="text-xs text-slate-500">AI automation</p>
-                <p className="font-semibold">42 replies drafted</p>
+                <p className="text-xs text-slate-500">Preview panel</p>
+                <p className="font-semibold">Sample content</p>
               </motion.div>
               <motion.div animate={{ y: [0, 10, 0] }} transition={{ duration: 5, repeat: Infinity }} className="absolute -bottom-5 right-8 hidden rounded-2xl border border-white/70 bg-white p-4 shadow-xl dark:border-white/10 dark:bg-zinc-900 md:block">
-                <p className="text-xs text-slate-500">New enterprise lead</p>
-                <p className="font-semibold">$18k expansion</p>
+                <p className="text-xs text-slate-500">Preview panel</p>
+                <p className="font-semibold">Sample content</p>
               </motion.div>
             </motion.div>
           </div>
-          <div className="mt-16 grid grid-cols-2 gap-3 text-sm text-slate-400 sm:grid-cols-5">
-            {logos.map((logo) => <div key={logo} className="rounded-2xl border border-slate-200 bg-white/60 p-4 text-center font-semibold dark:border-white/10 dark:bg-white/5">{logo}</div>)}
+          <div className="mt-16 grid grid-cols-2 gap-3 text-sm text-slate-500 sm:grid-cols-4">
+            {['Support', 'Billing', 'API access', 'Analytics'].map((feature) => <div key={feature} className="rounded-2xl border border-slate-200 bg-white/60 p-4 text-center font-semibold dark:border-white/10 dark:bg-white/5">{feature}</div>)}
           </div>
         </div>
       </section>

@@ -76,6 +76,12 @@ import {
   ForecastMetric,
   ForecastResponse
 } from '@/lib/api'
+
+function activeChartLabel(state: unknown): string | null {
+  if (!state || typeof state !== 'object' || !('activeLabel' in state)) return null
+  const label = (state as { activeLabel?: unknown }).activeLabel
+  return typeof label === 'string' || typeof label === 'number' ? String(label) : null
+}
 import { ChevronRight, Pause, Play, Radio, X } from 'lucide-react'
 
 const EXPORT_REPORTS: { key: AnalyticsExportReport; label: string }[] = [
@@ -1162,7 +1168,7 @@ function RevenueOverviewView({
           <BarChart
             data={data}
             onClick={(state) => {
-              const label = (state as any)?.activeLabel
+              const label = activeChartLabel(state)
               if (label) onSelectMonth(label)
             }}
             style={{ cursor: 'pointer' }}
@@ -1209,7 +1215,7 @@ function RevenueMonthView({ month, onSelectDay }: { month: string; onSelectDay: 
         <AreaChart
           data={trend}
           onClick={(state) => {
-            const label = (state as any)?.activeLabel
+            const label = activeChartLabel(state)
             if (label) onSelectDay(label)
           }}
           style={{ cursor: 'pointer' }}
@@ -1583,7 +1589,7 @@ function ChartsSection({ data, onDrill }: { data: AnalyticsDashboardResponse; on
             <AreaChart
               data={data.revenueTrend}
               onClick={(state) => {
-                const label = (state as any)?.activeLabel
+                const label = activeChartLabel(state)
                 if (label) onDrill({ kind: 'revenue-day', date: label })
               }}
               style={{ cursor: 'pointer' }}
@@ -1626,7 +1632,7 @@ function ChartsSection({ data, onDrill }: { data: AnalyticsDashboardResponse; on
             <AreaChart
               data={data.dailyActiveUsers}
               onClick={(state) => {
-                const label = (state as any)?.activeLabel
+                const label = activeChartLabel(state)
                 if (label) onDrill({ kind: 'users-day', date: label })
               }}
               style={{ cursor: 'pointer' }}

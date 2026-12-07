@@ -15,12 +15,18 @@ import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
-import org.springframework.http.MediaType;
+import org.apache.pdfbox.pdmodel.PDDocument;
+import org.apache.pdfbox.pdmodel.PDPage;
+import org.apache.pdfbox.pdmodel.PDPageContentStream;
+import org.apache.pdfbox.pdmodel.common.PDRectangle;
+import org.apache.pdfbox.pdmodel.font.PDType1Font;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.nio.charset.StandardCharsets;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
@@ -32,6 +38,9 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
+import org.apache.poi.ss.usermodel.Row;
+import org.apache.poi.ss.usermodel.Sheet;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 
 @Service
 public class AuditLogService {
@@ -141,8 +150,8 @@ public class AuditLogService {
         List<AuditLogResponse> logs = auditLogRepository.findAll(toSpec(filter)).stream().map(AuditLogResponse::from).toList();
         String normalized = format == null ? "csv" : format.toLowerCase(Locale.ROOT);
         return switch (normalized) {
-            case "xlsx", "excel" -> new ExportedAuditLogs("audit-logs.xls", "application/vnd.ms-excel", excel(logs));
-            case "pdf" -> new ExportedAuditLogs("audit-logs.pdf", MediaType.APPLICATION_PDF_VALUE, pdf(logs));
+            case "xlsx", "excel" -> new ExportedAuditLogs("audit-logs.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", excel(logs));
+            case "pdf" -> new ExportedAuditLogs("audit-logs.pdf", "application/pdf", pdf(logs));
             default -> new ExportedAuditLogs("audit-logs.csv", "text/csv", csv(logs).getBytes(StandardCharsets.UTF_8));
         };
     }
@@ -238,19 +247,61 @@ public class AuditLogService {
     }
 
     private byte[] excel(List<AuditLogResponse> logs) {
-        String table = csv(logs).lines().map(line -> "<tr><td>" + line.replace(",", "</td><td>") + "</td></tr>")
-            .reduce("<html><body><table>", String::concat) + "</table></body></html>";
-        return table.getBytes(StandardCharsets.UTF_8);
+        String[] headers = {"Timestamp", "Actor", "Role", "Action", "Category", "Entity", "Status", "IP", "Browser", "Execution Time", "Request ID"};
+        try (XSSFWorkbook workbook = new XSSFWorkbook(); ByteArrayOutputStream bytes = new ByteArrayOutputStream()) {
+            Sheet sheet = workbook.createSheet("Audit logs");
+            Row header = sheet.createRow(0);
+            for (int i = 0; i < headers.length; i++) header.createCell(i).setCellValue(headers[i]);
+            for (int index = 0; index < logs.size(); index++) {
+                AuditLogResponse log = logs.get(index);
+                Object[] values = {log.createdAt(), log.actorName(), log.actorRole(), log.action(), log.category(), log.entityType(),
+                    log.status(), log.ipAddress(), log.browser(), log.executionTime(), log.requestId()};
+                Row row = sheet.createRow(index + 1);
+                for (int col = 0; col < values.length; col++) row.createCell(col).setCellValue(values[col] == null ? "" : values[col].toString());
+            }
+            workbook.write(bytes);
+            return bytes.toByteArray();
+        } catch (IOException e) {
+            throw new IllegalStateException("Could not create Excel export", e);
+        }
     }
 
     private byte[] pdf(List<AuditLogResponse> logs) {
-        String text = "Audit Logs\n\n" + logs.stream().limit(60)
-            .map(log -> log.createdAt() + "  " + log.actorName() + "  " + log.action() + "  " + log.status())
-            .reduce("", (a, b) -> a + b + "\n");
-        String escaped = text.replace("\\", "\\\\").replace("(", "\\(").replace(")", "\\)");
-        String stream = "BT /F1 10 Tf 36 780 Td 12 TL (" + escaped.replace("\n", ") Tj T* (") + ") Tj ET";
-        String pdf = "%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 612 792]/Resources<</Font<</F1 4 0 R>>>>/Contents 5 0 R>>endobj\n4 0 obj<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>endobj\n5 0 obj<</Length " + stream.length() + ">>stream\n" + stream + "\nendstream endobj\nxref\n0 6\n0000000000 65535 f \ntrailer<</Root 1 0 R/Size 6>>\nstartxref\n0\n%%EOF";
-        return pdf.getBytes(StandardCharsets.UTF_8);
+        try (PDDocument document = new PDDocument(); ByteArrayOutputStream bytes = new ByteArrayOutputStream()) {
+            PDPage page = new PDPage(PDRectangle.LETTER);
+            document.addPage(page);
+            PDPageContentStream content = new PDPageContentStream(document, page);
+            float y = 750;
+            content.beginText();
+            content.setFont(PDType1Font.HELVETICA_BOLD, 14);
+            content.newLineAtOffset(36, y);
+            content.showText("Audit Logs");
+            content.endText();
+            y -= 28;
+            for (AuditLogResponse log : logs) {
+                if (y < 40) {
+                    content.close();
+                    page = new PDPage(PDRectangle.LETTER);
+                    document.addPage(page);
+                    content = new PDPageContentStream(document, page);
+                    y = 750;
+                }
+                String line = (log.createdAt() + " | " + log.actorName() + " | " + log.action() + " | " + log.status())
+                    .replaceAll("[^\\x20-\\x7E]", "?");
+                if (line.length() > 105) line = line.substring(0, 102) + "...";
+                content.beginText();
+                content.setFont(PDType1Font.HELVETICA, 8);
+                content.newLineAtOffset(36, y);
+                content.showText(line);
+                content.endText();
+                y -= 12;
+            }
+            content.close();
+            document.save(bytes);
+            return bytes.toByteArray();
+        } catch (IOException e) {
+            throw new IllegalStateException("Could not create PDF export", e);
+        }
     }
 
     private String csvCell(Object value) {

@@ -1,8 +1,9 @@
 import {
   Activity, ArrowUpRight, Bell, Building2, CheckCircle2, Copy, CreditCard, Download, Globe2,
-  Lock, Palette, RefreshCcw, Search, Settings, Smartphone, Trash2, Upload, UserPlus, Users, LucideIcon
+  Palette, RefreshCcw, Search, Settings, Trash2, UserPlus, Users
 } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { isAxiosError } from 'axios'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { EmptyState, ErrorState, PageHeader, SkeletonPanel, StatCard } from '@/components/common'
@@ -133,7 +134,8 @@ export function BillingPage() {
   const [invoiceSortBy, setInvoiceSortBy] = useState('createdAt')
   const [invoiceSortDir, setInvoiceSortDir] = useState<'asc' | 'desc'>('desc')
 
-  const subscription = useQuery({ queryKey: ['billing', 'subscription'], queryFn: billingApi.getSubscription, retry: false })
+  const checkoutSucceeded = new URLSearchParams(window.location.search).get('checkout') === 'success'
+  const subscription = useQuery({ queryKey: ['billing', 'subscription'], queryFn: billingApi.getSubscription, retry: false, refetchInterval: (query) => checkoutSucceeded && !query.state.data && query.state.fetchFailureCount < 40 ? 3000 : false })
   const usage = useQuery({ queryKey: ['billing', 'usage'], queryFn: billingApi.getUsage })
   const invoices = useQuery({
     queryKey: ['billing', 'invoices', invoicePage, invoiceStatus, invoiceSortBy, invoiceSortDir],
@@ -194,6 +196,13 @@ export function BillingPage() {
   const noSubscription = subscription.isError
   const sub = subscription.data
 
+  useEffect(() => {
+    if (checkoutSucceeded && sub) {
+      toast.success('Subscription activated')
+      window.history.replaceState({}, '', window.location.pathname)
+    }
+  }, [checkoutSucceeded, sub])
+
   return (
     <div className="space-y-6">
       <PageHeader
@@ -212,8 +221,8 @@ export function BillingPage() {
                 {cancelMutation.isPending ? 'Cancelling...' : 'Cancel plan'}
               </button>
             )}
-            <button onClick={() => upgradeMutation.mutate()} disabled={upgradeMutation.isPending} className="inline-flex items-center gap-2 rounded-2xl bg-indigo-500 px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60">
-              <ArrowUpRight size={16} /> {upgradeMutation.isPending ? 'Redirecting...' : 'Upgrade plan'}
+            <button onClick={() => upgradeMutation.mutate()} disabled={upgradeMutation.isPending || !GROWTH_PLAN_PRICE_ID} title={!GROWTH_PLAN_PRICE_ID ? 'Set VITE_STRIPE_GROWTH_PRICE_ID to enable checkout' : undefined} className="inline-flex items-center gap-2 rounded-2xl bg-indigo-500 px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60">
+              <ArrowUpRight size={16} /> {upgradeMutation.isPending ? 'Redirecting...' : !GROWTH_PLAN_PRICE_ID ? 'Checkout unavailable' : 'Upgrade plan'}
             </button>
           </div>
         }
@@ -225,7 +234,7 @@ export function BillingPage() {
         <EmptyState
           title="No active subscription"
           description="This workspace doesn't have a subscription yet. Start a checkout to activate a paid plan."
-          action={<button onClick={() => upgradeMutation.mutate()} className="rounded-xl bg-indigo-500 px-4 py-2 text-sm font-semibold text-white">Start checkout</button>}
+          action={<div><button onClick={() => upgradeMutation.mutate()} disabled={!GROWTH_PLAN_PRICE_ID || upgradeMutation.isPending} className="rounded-xl bg-indigo-500 px-4 py-2 text-sm font-semibold text-white disabled:opacity-60">{GROWTH_PLAN_PRICE_ID ? 'Start checkout' : 'Checkout unavailable'}</button>{!GROWTH_PLAN_PRICE_ID && <p className="mt-2 text-xs text-slate-500">Set VITE_STRIPE_GROWTH_PRICE_ID to enable checkout.</p>}</div>}
         />
       )}
 
@@ -235,7 +244,7 @@ export function BillingPage() {
           icon={Activity}
           label="Workspace users"
           value={usage.data ? String(usage.data.WORKSPACE_USERS ?? 0) : '-'}
-          trend="Live"
+          trend="Current workspace"
           tone="emerald"
         />
         <StatCard
@@ -256,7 +265,7 @@ export function BillingPage() {
 
       <div className="grid gap-4 lg:grid-cols-[1fr_24rem]">
         <Card>
-          <div className="mb-5 flex items-center justify-between"><h2 className="font-semibold">Usage</h2><Badge tone="emerald">Live</Badge></div>
+          <div className="mb-5 flex items-center justify-between"><h2 className="font-semibold">Usage</h2><Badge tone="slate">Current cycle</Badge></div>
           {usage.isLoading && <SkeletonPanel rows={4} />}
           {usage.isError && <ErrorState onRetry={() => usage.refetch()} />}
           {usage.data && (
@@ -407,8 +416,9 @@ function InviteMemberModal({ open, onClose }: { open: boolean; onClose: () => vo
       setRole('USER')
       onClose()
     },
-    onError: (error: any) => {
-      toast.error(error?.response?.data?.error ?? 'Could not send invitation. Please try again.')
+    onError: (error: unknown) => {
+      const message = isAxiosError<{ error?: string }>(error) ? error.response?.data?.error : undefined
+      toast.error(message ?? 'Could not send invitation. Please try again.')
     }
   })
 
@@ -490,7 +500,7 @@ export function WorkspacePage() {
       queryClient.invalidateQueries({ queryKey: ['organization-invites'] })
       queryClient.invalidateQueries({ queryKey: ['organization-members'] })
     },
-    onError: (error: any) => toast.error(error?.response?.data?.error ?? 'Could not resend invitation')
+    onError: (error: unknown) => toast.error((isAxiosError<{ error?: string }>(error) ? error.response?.data?.error : undefined) ?? 'Could not resend invitation')
   })
   const memberRows = members.data ?? []
   const inviteRows = invites.data ?? []
@@ -776,7 +786,7 @@ export function OrganizationPage() {
   return (
     <div className="space-y-6">
       <PageHeader eyebrow="Organization" title="Organization" description="Profile, logo, team members, departments, permissions, and invites." actions={<button className="inline-flex items-center gap-2 rounded-2xl bg-indigo-500 px-4 py-2.5 text-sm font-semibold text-white"><UserPlus size={16} /> Invite users</button>} />
-      <div className="grid gap-4 lg:grid-cols-[22rem_1fr]"><Card><div className="flex h-24 w-24 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 to-emerald-400 text-2xl font-semibold text-white">{initials(organization.data?.name)}</div><button className="mt-4 inline-flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-sm dark:border-white/10"><Upload size={15} /> Upload logo</button><h2 className="mt-6 font-semibold">{organization.data?.name ?? 'Organization'}</h2><p className="text-sm text-slate-500">{organization.data?.plan || 'FREE'} plan</p><EditableInput label="Billing email" value={organization.data?.billingEmail ?? ''} onBlur={(billingEmail) => updateOrganization.mutate({ billingEmail })} /></Card><Card><h2 className="mb-5 font-semibold">Team permissions</h2>{members.isLoading ? <SkeletonPanel /> : <DataTable columns={['Member', 'Email', 'Role', 'Permission']} rows={memberRows.map((member) => [fullName(member.firstName, member.lastName), member.email, member.role, <Badge key={member.id}>{member.role === 'OWNER' ? 'Full access' : 'Scoped access'}</Badge>])} />}</Card></div>
+      <div className="grid gap-4 lg:grid-cols-[22rem_1fr]"><Card><div className="flex h-24 w-24 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 to-emerald-400 text-2xl font-semibold text-white">{initials(organization.data?.name)}</div><h2 className="mt-6 font-semibold">{organization.data?.name ?? 'Organization'}</h2><p className="text-sm text-slate-500">{organization.data?.plan || 'FREE'} plan</p><EditableInput label="Billing email" value={organization.data?.billingEmail ?? ''} onBlur={(billingEmail) => updateOrganization.mutate({ billingEmail })} /></Card><Card><h2 className="mb-5 font-semibold">Team permissions</h2>{members.isLoading ? <SkeletonPanel /> : <DataTable columns={['Member', 'Email', 'Role', 'Permission']} rows={memberRows.map((member) => [fullName(member.firstName, member.lastName), member.email, member.role, <Badge key={member.id}>{member.role === 'OWNER' ? 'Full access' : 'Scoped access'}</Badge>])} />}</Card></div>
       <Card><h2 className="mb-5 font-semibold">Departments</h2><div className="grid gap-3 md:grid-cols-3">{['Support', 'Platform', 'Revenue'].map((department) => <div key={department} className="rounded-2xl bg-slate-50 p-4 dark:bg-white/5"><p className="font-medium">{department}</p><p className="text-sm text-slate-500">Policies and members configured</p></div>)}</div></Card>
     </div>
   )
@@ -794,17 +804,9 @@ export function ApiDocsPage() {
 export function ProfilePage() {
   const queryClient = useQueryClient()
   const profile = useQuery({ queryKey: ['profile'], queryFn: profileApi.get })
-  const updateProfile = useMutation({ mutationFn: profileApi.update, onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['profile'] }); toast.success('Profile saved') } })
-  return (
-    <div className="space-y-6">
-      <PageHeader eyebrow="Account" title="Profile" description="Personal information, password, 2FA, sessions, connected accounts, and preferences." actions={<button onClick={() => profile.data && updateProfile.mutate({ firstName: profile.data.firstName ?? '', lastName: profile.data.lastName ?? '', email: profile.data.email })} className="rounded-2xl bg-indigo-500 px-4 py-2.5 text-sm font-semibold text-white">Save changes</button>} />
-      <div className="grid gap-4 lg:grid-cols-[22rem_1fr]"><Card><div className="flex h-24 w-24 items-center justify-center rounded-2xl bg-slate-950 text-2xl font-semibold text-white dark:bg-white dark:text-slate-950">{initials(fullName(profile.data?.firstName, profile.data?.lastName))}</div><button className="mt-4 inline-flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-sm dark:border-white/10"><Upload size={15} /> Upload avatar</button><h2 className="mt-6 font-semibold">{fullName(profile.data?.firstName, profile.data?.lastName)}</h2><p className="text-sm text-slate-500">{profile.data?.email}</p></Card><Card><h2 className="font-semibold">Personal information</h2>{profile.isLoading ? <SkeletonPanel /> : <div className="mt-5 grid gap-4 md:grid-cols-2"><EditableInput label="First name" value={profile.data?.firstName ?? ''} onBlur={(firstName) => updateProfile.mutate({ firstName })} /><EditableInput label="Last name" value={profile.data?.lastName ?? ''} onBlur={(lastName) => updateProfile.mutate({ lastName })} /><EditableInput label="Email" value={profile.data?.email ?? ''} onBlur={(email) => updateProfile.mutate({ email })} /><ReadOnlyInput label="Role" value={profile.data?.role ?? ''} /></div>}</Card></div>
-      <div className="grid gap-4 lg:grid-cols-3"><SecurityCard icon={Lock} title="Password" text="Current password required for changes" /><SecurityCard icon={Smartphone} title="Two-factor authentication" text="Managed by your security policy" /><SecurityCard icon={Globe2} title="Connected accounts" text="Linked providers appear here" /></div>
-      <Card><h2 className="mb-5 font-semibold">Active sessions</h2><DataTable columns={['Device', 'Location', 'Last active', 'Status']} rows={[['Current browser', 'Current location', 'Now', <Badge key="current" tone="emerald">Current</Badge>]]} /></Card>
-    </div>
-  )
+  const updateProfile = useMutation({ mutationFn: profileApi.update, onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['profile'] }); toast.success('Profile saved') }, onError: () => toast.error('Could not save profile') })
+  return <div className="space-y-6"><PageHeader eyebrow="Account" title="Profile" description="Manage your personal information." actions={<button disabled={!profile.data || updateProfile.isPending} onClick={() => profile.data && updateProfile.mutate({ firstName: profile.data.firstName ?? '', lastName: profile.data.lastName ?? '', email: profile.data.email })} className="rounded-2xl bg-indigo-500 px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60">{updateProfile.isPending ? 'Saving…' : 'Save changes'}</button>} /><Card><h2 className="font-semibold">Personal information</h2>{profile.isLoading ? <SkeletonPanel /> : profile.isError ? <ErrorState onRetry={() => profile.refetch()} /> : <div className="mt-5 grid gap-4 md:grid-cols-2"><EditableInput label="First name" value={profile.data?.firstName ?? ''} onBlur={(firstName) => updateProfile.mutate({ firstName })} /><EditableInput label="Last name" value={profile.data?.lastName ?? ''} onBlur={(lastName) => updateProfile.mutate({ lastName })} /><EditableInput label="Email" value={profile.data?.email ?? ''} onBlur={(email) => updateProfile.mutate({ email })} /><ReadOnlyInput label="Role" value={profile.data?.role ?? ''} /></div>}</Card></div>
 }
-
 function EditableInput({ label, value, onBlur }: { label: string; value: string; onBlur: (value: string) => void }) {
   const [draft, setDraft] = useState(value)
   useEffect(() => setDraft(value), [value])
@@ -813,10 +815,6 @@ function EditableInput({ label, value, onBlur }: { label: string; value: string;
 
 function ReadOnlyInput({ label, value }: { label: string; value: string }) {
   return <label className="block"><span className="text-sm text-slate-500">{label}</span><input readOnly className="mt-2 h-11 w-full rounded-2xl border border-slate-200 bg-slate-50 px-3 text-sm dark:border-white/10 dark:bg-white/5" value={value} /></label>
-}
-
-function SecurityCard({ icon: Icon, title, text }: { icon: LucideIcon; title: string; text: string }) {
-  return <Card><Icon className="mb-4 text-indigo-500" size={22} /><h2 className="font-semibold">{title}</h2><p className="mt-2 text-sm text-slate-500">{text}</p></Card>
 }
 
 function TimelineItem({ title, meta }: { title: string; meta: string }) {

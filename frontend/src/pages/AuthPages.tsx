@@ -1,6 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { motion } from 'framer-motion'
 import { useQuery } from '@tanstack/react-query'
+import { isAxiosError } from 'axios'
 import { ArrowRight, Building2, Eye, EyeOff, Loader2, Lock, LucideIcon, Mail, ShieldCheck, Sparkles, User, UserPlus } from 'lucide-react'
 import React, { useState } from 'react'
 import { useForm } from 'react-hook-form'
@@ -30,7 +31,7 @@ type FieldProps = React.InputHTMLAttributes<HTMLInputElement> & {
 }
 
 const Field = React.forwardRef<HTMLInputElement, FieldProps>(function Field(
-  { icon: Icon, error, right, className: _className, ...props },
+  { icon: Icon, error, right, ...props },
   ref
 ) {
   return (
@@ -127,8 +128,9 @@ export function LoginPage() {
       const queryRedirect = new URLSearchParams(location.search).get('redirect')
       const landing = queryRedirect ? redirect : defaultLandingForRole(response.data.role)
       navigate(needsWorkspaceSelection ? `/select-workspace?redirect=${encodeURIComponent(landing)}` : landing)
-    } catch (error: any) {
-      toast.error('Login failed', { description: error?.response?.data?.error ?? 'Check your email and password.' })
+    } catch (error: unknown) {
+      const message = isAxiosError<{ error?: string }>(error) ? error.response?.data?.error : undefined
+      toast.error('Login failed', { description: message ?? 'Check your email and password.' })
     }
   }
 
@@ -255,9 +257,10 @@ export function VerifyEmailPage() {
       })
       toast.success('Email verified. Welcome to the workspace.')
       navigate('/workspace', { replace: true })
-    } catch (error: any) {
+    } catch (error: unknown) {
+      const message = isAxiosError<{ error?: string }>(error) ? error.response?.data?.error : undefined
       toast.error('Could not continue', {
-        description: error?.response?.data?.error ?? 'Please try again or ask the workspace administrator for a fresh invitation.'
+        description: message ?? 'Please try again or ask the workspace administrator for a fresh invitation.'
       })
     } finally {
       setIsSubmitting(false)

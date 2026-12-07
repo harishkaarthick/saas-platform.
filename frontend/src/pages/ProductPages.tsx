@@ -1,67 +1,24 @@
-import { Activity, Bell, CreditCard, Database, FileClock, Globe2, KeyRound, Lock, Plug, Server, Settings, Shield, Users, Plus, Trash2, Send, Pencil } from 'lucide-react'
+import { Plus, Trash2, Send, Pencil } from 'lucide-react'
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { auditLogApi, webhookApi, WebhookEndpoint, WebhookEventType } from '@/lib/api'
-import { EmptyState, ErrorState, PageHeader, SkeletonPanel, StatCard } from '@/components/common'
-
-const iconMap = { analytics: Activity, users: Users, billing: CreditCard, settings: Settings, integrations: Plug, audit: FileClock, docs: KeyRound, org: Globe2, profile: Shield, notifications: Bell, database: Database, server: Server, lock: Lock }
+import { EmptyState, ErrorState, PageHeader, SkeletonPanel } from '@/components/common'
 
 export function ProductPage({
   title,
   description,
-  type = 'analytics'
+  type = 'integrations'
 }: {
   title: string
   description: string
-  type?: keyof typeof iconMap
+  type?: 'integrations' | 'coming-soon'
 }) {
   if (type === 'integrations') return <IntegrationsPage title={title} description={description} />
-  const Icon = iconMap[type]
-  const rows = ['Workspace updated', 'New API key rotated', 'Invoice paid', 'Webhook delivered']
-
   return (
     <div className="space-y-6">
       <PageHeader eyebrow="Platform" title={title} description={description} />
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-        <StatCard icon={Icon} label="Health score" value="98%" trend="+4.2%" />
-        <StatCard icon={Users} label="Active seats" value="128" trend="+12" tone="emerald" />
-        <StatCard icon={Activity} label="Events processed" value="2.4M" trend="Live" tone="amber" />
-        <StatCard icon={Shield} label="Security checks" value="All clear" trend="0 risks" tone="emerald" />
-      </div>
-      <div className="grid gap-4 lg:grid-cols-[1fr_22rem]">
-        <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-white/10 dark:bg-zinc-900">
-          <div className="mb-5 flex items-center justify-between">
-            <div>
-              <h2 className="font-semibold text-slate-950 dark:text-white">Operational workflow</h2>
-              <p className="text-sm text-slate-500 dark:text-slate-400">A production-ready surface for this SaaS module.</p>
-            </div>
-            <button className="rounded-xl bg-indigo-500 px-4 py-2 text-sm font-semibold text-white">New action</button>
-          </div>
-          <div className="grid gap-3 md:grid-cols-2">
-            {['General', 'Branding', 'Email', 'Webhooks', 'Team access', 'Danger zone'].map((item) => (
-              <div key={item} className="rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-white/10 dark:bg-white/5">
-                <p className="font-medium">{item}</p>
-                <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Configure policies, permissions, and automation defaults.</p>
-              </div>
-            ))}
-          </div>
-        </section>
-        <aside className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-white/10 dark:bg-zinc-900">
-          <h2 className="font-semibold">Recent activity</h2>
-          <div className="mt-5 space-y-4">
-            {rows.map((row) => (
-              <div key={row} className="flex gap-3">
-                <div className="mt-1 h-2 w-2 rounded-full bg-emerald-500" />
-                <div>
-                  <p className="text-sm font-medium">{row}</p>
-                  <p className="text-xs text-slate-500">A few moments ago</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </aside>
-      </div>
+      <section className="rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm dark:border-white/10 dark:bg-zinc-900"><h2 className="font-semibold">Coming soon</h2><p className="mt-2 text-sm text-slate-500">This area is not available yet.</p></section>
     </div>
   )
 }

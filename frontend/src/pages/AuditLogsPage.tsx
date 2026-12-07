@@ -4,6 +4,7 @@ import { Bar, BarChart, CartesianGrid, Line, LineChart, Pie, PieChart, Responsiv
 import { AlertTriangle, CheckCircle2, Copy, Download, Eye, FileClock, Search, ShieldAlert, UserRound, X } from 'lucide-react'
 import { EmptyState, ErrorState, PageHeader, SkeletonPanel, StatCard } from '@/components/common'
 import { AuditLog, auditLogApi } from '@/lib/api'
+import { toast } from 'sonner'
 
 const pageSize = 25
 const colors = ['#4f46e5', '#059669', '#d97706', '#dc2626', '#0891b2', '#7c3aed']
@@ -48,14 +49,18 @@ export default function AuditLogsPage() {
   const timeline = useQuery({ queryKey: ['audit-timeline', params], queryFn: () => auditLogApi.timeline(params) })
   const stats = useQuery({ queryKey: ['audit-statistics'], queryFn: auditLogApi.statistics })
 
-  const exportLogs = async (format: string) => {
-    const blob = await auditLogApi.export({ ...params, format })
-    const url = URL.createObjectURL(blob)
-    const link = document.createElement('a')
-    link.href = url
-    link.download = `audit-logs.${format === 'excel' ? 'xls' : format}`
-    link.click()
-    URL.revokeObjectURL(url)
+  const exportLogs = async (format: 'csv' | 'excel') => {
+    try {
+      const blob = await auditLogApi.export({ ...params, format })
+      const url = URL.createObjectURL(blob)
+      const link = document.createElement('a')
+      link.href = url
+      link.download = `audit-logs.${format === 'excel' ? 'xlsx' : 'csv'}`
+      link.click()
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+    } catch {
+      toast.error('Could not export audit logs')
+    }
   }
 
   if (logs.isError) return <ErrorState onRetry={() => logs.refetch()} />
@@ -70,7 +75,7 @@ export default function AuditLogsPage() {
         description="Workspace-scoped activity, request metadata, actor identity, outcomes, and immutable change history."
         actions={
           <div className="flex gap-2">
-            {['csv', 'excel', 'pdf'].map((format) => (
+            {(['csv', 'excel'] as const).map((format) => (
               <button key={format} onClick={() => exportLogs(format)} className="inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold uppercase dark:border-white/10 dark:bg-zinc-900">
                 <Download size={15} /> {format}
               </button>

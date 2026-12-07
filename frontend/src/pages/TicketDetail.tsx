@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Check, Clock, Code2, Download, GitMerge, Loader2, Lock, Pause, Paperclip, RotateCcw, Send, Tag, Trash2, UserPlus, Zap } from 'lucide-react'
+import { Check, Clock, Code2, Download, GitMerge, Loader2, Lock, LucideIcon, Pause, Paperclip, RotateCcw, Send, Tag, Trash2, UserPlus, Zap } from 'lucide-react'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { Link, useNavigate, useParams } from 'react-router-dom'
@@ -288,7 +288,7 @@ function Info({ label, value }: { label: string; value: React.ReactNode }) {
   return <div className="flex items-center justify-between gap-4 border-b border-slate-100 py-2.5 text-sm last:border-0 dark:border-white/10"><span className="text-slate-500">{label}</span><span className="max-w-48 truncate text-right font-medium">{value}</span></div>
 }
 
-function Action({ icon: Icon, label, active, tone, disabled, onClick }: { icon: any; label: string; active?: boolean; tone?: 'red'; disabled?: boolean; onClick?: () => void }) {
+function Action({ icon: Icon, label, active, tone, disabled, onClick }: { icon: LucideIcon; label: string; active?: boolean; tone?: 'red'; disabled?: boolean; onClick?: () => void }) {
   return <button type="button" disabled={disabled} onClick={onClick} className={`inline-flex items-center gap-2 rounded-2xl border px-3 py-2 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50 ${active ? 'border-indigo-500 bg-indigo-500 text-white' : tone === 'red' ? 'border-red-200 text-red-600 dark:border-red-500/20' : 'border-slate-200 bg-white dark:border-white/10 dark:bg-zinc-900'}`}><Icon size={16} />{label}</button>
 }
 

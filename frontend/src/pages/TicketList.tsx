@@ -87,7 +87,7 @@ export default function TicketList() {
   })
   const data = ticketsQuery.data
   const isLoading = ticketsQuery.isLoading
-  const tickets = data?.content ?? []
+  const tickets = useMemo(() => data?.content ?? [], [data?.content])
   const grouped = useMemo(() => Object.fromEntries(statuses.map((group) => [group, tickets.filter((ticket) => ticket.status === group)])), [tickets])
 
   return (
