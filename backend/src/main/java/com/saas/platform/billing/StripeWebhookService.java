@@ -1,6 +1,9 @@
 package com.saas.platform.billing;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.saas.platform.outbox.OutboxEvent;
+import com.saas.platform.outbox.OutboxRepository;
 import com.saas.platform.tenant.Tenant;
 import com.saas.platform.tenant.TenantRepository;
 import org.slf4j.Logger;
@@ -36,6 +39,8 @@ public class StripeWebhookService {
     private final SubscriptionLifecycleService lifecycleService;
     private final BillingNotificationService billingNotificationService;
     private final UsageCalculationService usageCalculationService;
+    private final OutboxRepository outboxRepository;
+    private final ObjectMapper objectMapper;
 
     public StripeWebhookService(TenantRepository tenantRepository,
                                  SubscriptionRepository subscriptionRepository,
@@ -43,7 +48,9 @@ public class StripeWebhookService {
                                  InvoiceSyncService invoiceSyncService,
                                  SubscriptionLifecycleService lifecycleService,
                                  BillingNotificationService billingNotificationService,
-                                 UsageCalculationService usageCalculationService) {
+                                 UsageCalculationService usageCalculationService,
+                                 OutboxRepository outboxRepository,
+                                 ObjectMapper objectMapper) {
         this.tenantRepository = tenantRepository;
         this.subscriptionRepository = subscriptionRepository;
         this.paymentMethodRepository = paymentMethodRepository;
@@ -51,6 +58,8 @@ public class StripeWebhookService {
         this.lifecycleService = lifecycleService;
         this.billingNotificationService = billingNotificationService;
         this.usageCalculationService = usageCalculationService;
+        this.outboxRepository = outboxRepository;
+        this.objectMapper = objectMapper;
     }
 
     @Transactional
@@ -180,6 +189,19 @@ public class StripeWebhookService {
                 }
             }
             billingNotificationService.paymentSucceeded(saved.getTenant(), saved.getAmountPaid(), saved.getCurrency());
+            try {
+                OutboxEvent event = new OutboxEvent();
+                event.setTenantId(saved.getTenant().getId());
+                event.setAggregateType("INVOICE");
+                event.setAggregateId(saved.getId().toString());
+                event.setEventType("invoice.paid");
+                event.setPayload(objectMapper.writeValueAsString(java.util.Map.of("event", "invoice.paid", "invoiceId", saved.getId(),
+                        "invoiceNumber", saved.getInvoiceNumber() == null ? "" : saved.getInvoiceNumber(),
+                        "amountPaid", saved.getAmountPaid(), "currency", saved.getCurrency())));
+                outboxRepository.save(event);
+            } catch (Exception e) {
+                throw new IllegalStateException("Could not store invoice event", e);
+            }
             if (wasRecovering) {
                 billingNotificationService.paymentRecovered(saved.getTenant());
             }

@@ -1,5 +1,8 @@
 package com.saas.platform.ticket;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.saas.platform.outbox.OutboxEvent;
+import com.saas.platform.outbox.OutboxRepository;
 import com.saas.platform.attachment.Attachment;
 import com.saas.platform.attachment.AttachmentRepository;
 import com.saas.platform.tenant.Tenant;
@@ -27,6 +30,8 @@ public class TicketService {
     private final TicketMessageRepository ticketMessageRepository;
     private final TicketActivityRepository ticketActivityRepository;
     private final AttachmentRepository attachmentRepository;
+    private final OutboxRepository outboxRepository;
+    private final ObjectMapper objectMapper;
     private static final Map<TicketStatus, EnumSet<TicketStatus>> ALLOWED_TRANSITIONS = new EnumMap<>(TicketStatus.class);
 
     static {
@@ -42,11 +47,14 @@ public class TicketService {
     }
 
     public TicketService(TicketRepository ticketRepository, TicketMessageRepository ticketMessageRepository,
-                         TicketActivityRepository ticketActivityRepository, AttachmentRepository attachmentRepository) {
+                         TicketActivityRepository ticketActivityRepository, AttachmentRepository attachmentRepository,
+                         OutboxRepository outboxRepository, ObjectMapper objectMapper) {
         this.ticketRepository = ticketRepository;
         this.ticketMessageRepository = ticketMessageRepository;
         this.ticketActivityRepository = ticketActivityRepository;
         this.attachmentRepository = attachmentRepository;
+        this.outboxRepository = outboxRepository;
+        this.objectMapper = objectMapper;
     }
 
     public TicketMessage addMessage(UUID ticketId, User creator, String content,
@@ -68,6 +76,7 @@ public class TicketService {
         touch(ticket);
         record(ticket, creator, internal ? "INTERNAL_NOTE_ADDED" : senderType.name() + "_REPLIED",
             internal ? "Internal note added" : senderType.name().replace('_', ' ') + " reply added");
+        enqueueWebhookEvent(ticket, "ticket.updated");
         return saved;
     }
 
@@ -104,6 +113,7 @@ public class TicketService {
         ticket.setResolutionDueAt(Instant.now().plus(priority == TicketPriority.URGENT ? 1 : 3, ChronoUnit.DAYS));
         Ticket saved = ticketRepository.save(ticket);
         record(saved, creator, "TICKET_CREATED", "Ticket created with " + saved.getPriority().name() + " priority");
+        enqueueWebhookEvent(saved, "ticket.created");
         return saved;
     }
 
@@ -140,7 +150,9 @@ public class TicketService {
         }
         touch(ticket);
         record(ticket, actor, "STATUS_CHANGED", "Status changed from " + oldStatus + " to " + newStatus);
-        return ticketRepository.save(ticket);
+        Ticket saved = ticketRepository.save(ticket);
+        enqueueWebhookEvent(saved, "ticket.updated");
+        return saved;
     }
 
     public Ticket updateStatus(UUID ticketId, TicketStatus newStatus) {
@@ -157,7 +169,9 @@ public class TicketService {
         }
         touch(ticket);
         record(ticket, actor, "ASSIGNED_AGENT", "Assigned to " + displayName(agent));
-        return ticketRepository.save(ticket);
+        Ticket saved = ticketRepository.save(ticket);
+        enqueueWebhookEvent(saved, "ticket.updated");
+        return saved;
     }
 
     public Ticket updatePriority(UUID ticketId, TicketPriority priority, User actor) {
@@ -168,7 +182,9 @@ public class TicketService {
         ticket.setPriority(priority);
         touch(ticket);
         record(ticket, actor, "PRIORITY_CHANGED", "Priority changed from " + oldPriority + " to " + priority);
-        return ticketRepository.save(ticket);
+        Ticket saved = ticketRepository.save(ticket);
+        enqueueWebhookEvent(saved, "ticket.updated");
+        return saved;
     }
 
     public List<Ticket> bulkStatus(List<UUID> ticketIds, TicketStatus status, User actor) {
@@ -255,6 +271,21 @@ public class TicketService {
         activity.setAction(action);
         activity.setDescription(description);
         ticketActivityRepository.save(activity);
+    }
+
+    private void enqueueWebhookEvent(Ticket ticket, String eventType) {
+        try {
+            OutboxEvent event = new OutboxEvent();
+            event.setTenantId(ticket.getTenant().getId());
+            event.setAggregateType("TICKET");
+            event.setAggregateId(ticket.getId().toString());
+            event.setEventType(eventType);
+            event.setPayload(objectMapper.writeValueAsString(Map.of("event", eventType, "ticketId", ticket.getId(),
+                    "title", ticket.getTitle(), "status", ticket.getStatus().name(), "priority", ticket.getPriority().name())));
+            outboxRepository.save(event);
+        } catch (Exception e) {
+            throw new IllegalStateException("Could not store ticket event", e);
+        }
     }
 
     private void touch(Ticket ticket) {

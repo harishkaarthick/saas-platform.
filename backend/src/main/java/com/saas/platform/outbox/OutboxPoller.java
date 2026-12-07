@@ -6,6 +6,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
+import com.saas.platform.integration.WebhookService;
 
 import javax.sql.DataSource;
 import java.time.Duration;
@@ -21,13 +22,16 @@ public class OutboxPoller {
     private final OutboxRepository outboxRepository;
     private final RabbitTemplate rabbitTemplate;
     private final JdbcTemplate jdbcTemplate;
+    private final WebhookService webhookService;
 
     public OutboxPoller(OutboxRepository outboxRepository,
                        RabbitTemplate rabbitTemplate,
-                       DataSource dataSource) {
+                       DataSource dataSource,
+                       WebhookService webhookService) {
         this.outboxRepository = outboxRepository;
         this.rabbitTemplate = rabbitTemplate;
         this.jdbcTemplate = new JdbcTemplate(dataSource);
+        this.webhookService = webhookService;
     }
 
     @Scheduled(fixedDelay = 5000)
@@ -40,6 +44,8 @@ public class OutboxPoller {
                 rabbitTemplate.convertAndSend("saas.events",
                     event.getAggregateType().toLowerCase() + "." + event.getEventType().toLowerCase(),
                     event.getPayload());
+
+                webhookService.enqueue(event);
 
                 event.setProcessedAt(Instant.now());
                 outboxRepository.save(event);

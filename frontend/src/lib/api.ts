@@ -207,6 +207,20 @@ export const organizationApi = {
     (await api.post<OrganizationInvite>(`/v1/organization/invites/${id}/resend`)).data
 }
 
+export type WebhookEventType = 'ticket.created' | 'ticket.updated' | 'invoice.paid'
+export type WebhookEndpoint = { id: string; name: string; url: string; eventTypes: WebhookEventType[]; enabled: boolean; createdAt: string }
+export type WebhookDelivery = { id: string; endpointId: string; eventType: string; status: string; statusCode: number | null; responseTimeMs: number | null; attemptCount: number; attemptedAt: string | null; createdAt: string; lastError: string | null }
+export const webhookApi = {
+  list: async () => (await api.get<WebhookEndpoint[]>('/integrations/webhooks')).data,
+  create: async (payload: { name: string; url: string; eventTypes: WebhookEventType[]; enabled: boolean }) =>
+    (await api.post<{ id: string; secret: string }>('/integrations/webhooks', payload)).data,
+  update: async (id: string, payload: { name: string; url: string; eventTypes: WebhookEventType[]; enabled: boolean }) =>
+    api.put(`/integrations/webhooks/${id}`, payload),
+  remove: async (id: string) => api.delete(`/integrations/webhooks/${id}`),
+  test: async (id: string) => api.post(`/integrations/webhooks/${id}/test`),
+  deliveries: async () => (await api.get<WebhookDelivery[]>('/integrations/webhooks/deliveries')).data
+}
+
 export const invitationApi = {
   get: async (token: string) => (await api.get<InvitationDetails>(`/v1/invitations/${token}`)).data,
   accept: async (token: string, payload?: { password?: string }) =>

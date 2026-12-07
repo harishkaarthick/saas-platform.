@@ -66,7 +66,7 @@ function App() {
       <Route path="/settings" element={<ProtectedPage><SettingsPage /></ProtectedPage>} />
       <Route path="/notifications" element={<ProtectedPage><ProductPage title="Notifications" description="Unread alerts, delivery preferences, routing rules, and notification history." type="notifications" /></ProtectedPage>} />
       <Route path="/audit-logs" element={<ProtectedPage roles={["SUPER_ADMIN", "SECURITY_ADMIN", "OWNER", "ADMIN"]}><AuditLogsPage /></ProtectedPage>} />
-      <Route path="/integrations" element={<ProtectedPage><ProductPage title="Integrations" description="Connect Slack, email, webhooks, CRM, billing, and internal tools." type="integrations" /></ProtectedPage>} />
+      <Route path="/integrations" element={<ProtectedPage roles={["OWNER", "ADMIN"]}><ProductPage title="Integrations" description="Manage signed outbound webhooks and review real workspace activity." type="integrations" /></ProtectedPage>} />
       <Route path="/team" element={<ProtectedPage><ProductPage title="Team Management" description="Invite teammates, assign roles, audit access, and manage groups." type="users" /></ProtectedPage>} />
       <Route path="/organization" element={<ProtectedPage><OrganizationPage /></ProtectedPage>} />
       <Route path="/api-docs" element={<ProtectedPage><ApiDocsPage /></ProtectedPage>} />
