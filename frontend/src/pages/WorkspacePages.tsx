@@ -15,6 +15,8 @@ import type { InvoiceResponse, PaymentMethodResponse, SubscriptionResponse } fro
 // a real Price ID from the Stripe Dashboard (Products -> Pricing) before going
 // live; this is intentionally not hardcoded to a paid product id.
 const GROWTH_PLAN_PRICE_ID = import.meta.env.VITE_STRIPE_GROWTH_PRICE_ID || ''
+const DEFAULT_BRAND_COLOR = '#1472B8'
+const LEGACY_DEFAULT_BRAND_COLOR = '#6366f1'
 
 const USAGE_LABELS: Record<string, string> = {
   API_CALLS: 'API calls',
@@ -600,7 +602,7 @@ function Toggle({ label, description, checked, onChange }: { label: string; desc
         role="switch"
         aria-checked={checked}
         onClick={() => onChange(!checked)}
-        className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${checked ? 'bg-primary-500' : 'bg-slate-200 dark:bg-white/10'}`}
+        className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${checked ? 'bg-mint' : 'bg-slate-200 dark:bg-white/10'}`}
       >
         <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform ${checked ? 'translate-x-5' : 'translate-x-0.5'}`} />
       </button>
@@ -658,6 +660,9 @@ export function SettingsPage() {
   const { setTheme } = useTheme()
   const organization = useQuery({ queryKey: ['organization'], queryFn: organizationApi.get })
   const settings = useQuery({ queryKey: ['workspace-settings'], queryFn: workspaceSettingsApi.get })
+  const brandColor = settings.data?.brandColor?.toLowerCase() === LEGACY_DEFAULT_BRAND_COLOR
+    ? DEFAULT_BRAND_COLOR
+    : settings.data?.brandColor ?? DEFAULT_BRAND_COLOR
   const updateSettings = useMutation({ mutationFn: workspaceSettingsApi.update, onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['workspace-settings'] }); toast.success('Workspace settings saved') }, onError: () => toast.error('Could not save workspace settings') })
   const updateOrganization = useMutation({ mutationFn: organizationApi.update, onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['organization'] }); toast.success('Workspace name saved') }, onError: () => toast.error('Could not save workspace name') })
   useEffect(() => { if (settings.data?.theme) setTheme(settings.data.theme as 'light' | 'dark' | 'system') }, [settings.data?.theme, setTheme])
@@ -672,7 +677,7 @@ export function SettingsPage() {
             <button
               key={label}
               onClick={() => setActiveTab(label)}
-              className={`mb-1 flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-sm font-medium ${activeTab === label ? 'bg-primary-500 text-white' : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/10'}`}
+              className={`mb-1 flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-sm font-medium ${activeTab === label ? 'bg-mint text-deep-navy' : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/10'}`}
             >
               <Icon size={17} />{label}
             </button>
@@ -715,11 +720,11 @@ export function SettingsPage() {
                   <div className="mt-2 flex items-center gap-3">
                     <input
                       type="color"
-                      value={settings.data?.brandColor ?? '#106EBE'}
+                      value={brandColor}
                       onChange={(event) => updateSettings.mutate({ brandColor: event.target.value })}
                       className="h-11 w-14 cursor-pointer rounded-xl border border-slate-200 bg-transparent dark:border-white/10"
                     />
-                    <span className="text-sm text-slate-500">{settings.data?.brandColor ?? '#106EBE'}</span>
+                    <span className="text-sm text-slate-500">{brandColor}</span>
                   </div>
                 </label>
               </div>

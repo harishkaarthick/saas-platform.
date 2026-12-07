@@ -3,41 +3,45 @@
 @tailwind utilities;
 
 :root {
-  --white-lilac: 248 248 249;
-  --deep-navy: 17 20 57;
-  --primary: 16 110 190;
-  --primary-hex: #106EBE;
-  --mint: 15 252 190;
+  --ice-blue: 229 245 255;
+  --deep-navy: 16 36 58;
+  --deep-blue: 7 81 138;
+  --primary: 20 114 184;
+  --primary-hex: #1472B8;
+  --teal-blue: 8 127 175;
+  --mint: 0 230 180;
+  --light-mint: 128 255 217;
   --sky: var(--mint);
   --white: 255 255 255;
-  --border: 231 232 239;
-  --secondary-text: 102 112 133;
+  --border: 220 234 243;
+  --secondary-text: 100 116 139;
 
-  --background: var(--white-lilac);
+  --background: var(--ice-blue);
   --foreground: var(--deep-navy);
   --surface: var(--white);
   --muted: var(--secondary-text);
-  --brand-gradient: linear-gradient(115deg, rgb(var(--primary)) 0%, rgb(var(--mint)) 100%);
+  --brand-gradient: linear-gradient(120deg, rgb(var(--primary)) 0%, rgb(var(--teal-blue)) 50%, rgb(var(--mint)) 100%);
+  --brand-secondary-gradient: linear-gradient(135deg, rgb(var(--deep-blue)) 0%, rgb(var(--primary)) 60%, rgb(var(--mint)) 100%);
 
-  --slate-50: var(--white-lilac);
-  --slate-100: 242 243 246;
+  --slate-50: var(--ice-blue);
+  --slate-100: 240 249 253;
   --slate-200: var(--border);
-  --slate-300: 208 211 224;
-  --slate-400: 152 162 179;
+  --slate-300: 194 218 234;
+  --slate-400: 148 173 193;
   --slate-500: var(--secondary-text);
   --slate-600: var(--secondary-text);
-  --slate-700: 52 64 84;
-  --slate-800: 29 36 79;
+  --slate-700: 51 65 85;
+  --slate-800: 30 58 85;
   --slate-900: var(--deep-navy);
   --slate-950: var(--deep-navy);
 }
 
 .dark {
   --background: var(--deep-navy);
-  --foreground: var(--white-lilac);
-  --surface: 26 30 75;
-  --border: 60 64 105;
-  --muted: 184 189 208;
+  --foreground: var(--ice-blue);
+  --surface: 22 51 78;
+  --border: 48 78 105;
+  --muted: 169 190 208;
 }
 
 * {
@@ -67,6 +71,10 @@ textarea {
 
 .brand-glow {
   background-image:
-    radial-gradient(circle at 28% 18%, rgb(var(--primary) / 0.24), transparent 30%),
-    radial-gradient(circle at 76% 72%, rgb(var(--sky) / 0.2), transparent 30%);
+    radial-gradient(circle at 78% 20%, rgb(var(--mint) / 0.32), transparent 34%),
+    radial-gradient(circle at 14% 88%, rgb(var(--light-mint) / 0.18), transparent 34%);
+}
+
+.brand-gradient-label {
+  text-shadow: 0 1px 3px rgb(var(--deep-navy) / 0.62);
 }

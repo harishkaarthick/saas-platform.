@@ -463,7 +463,7 @@ function ForecastSection({ rangeParams, enabled }: { rangeParams: AnalyticsRange
                 onClick={() => setMetric(option.key)}
                 className={`px-3 py-1.5 text-xs font-medium transition-colors ${
                   metric === option.key
-                    ? 'bg-primary-500 text-white'
+                    ? 'bg-mint text-deep-navy'
                     : 'bg-white text-slate-600 hover:bg-slate-50 dark:bg-zinc-900 dark:text-slate-300 dark:hover:bg-white/5'
                 }`}
               >
@@ -478,7 +478,7 @@ function ForecastSection({ rangeParams, enabled }: { rangeParams: AnalyticsRange
                 onClick={() => setHorizon(days)}
                 className={`px-3 py-1.5 text-xs font-medium transition-colors ${
                   horizon === days
-                    ? 'bg-primary-500 text-white'
+                    ? 'bg-mint text-deep-navy'
                     : 'bg-white text-slate-600 hover:bg-slate-50 dark:bg-zinc-900 dark:text-slate-300 dark:hover:bg-white/5'
                 }`}
               >
@@ -683,7 +683,7 @@ export default function AnalyticsPage() {
                 onClick={() => setRange(option.key)}
                 className={`rounded-2xl border px-3.5 py-2 text-sm font-medium transition-colors ${
                   range === option.key
-                    ? 'border-primary-500 bg-primary-500 text-white'
+                    ? 'border-mint bg-mint text-deep-navy'
                     : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 dark:border-white/10 dark:bg-zinc-900 dark:text-slate-300'
                 }`}
               >

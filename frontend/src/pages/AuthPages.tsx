@@ -76,34 +76,34 @@ function InviteContextBanner({ redirect }: { redirect: string }) {
 function AuthShell({ mode, children }: { mode: 'login' | 'signup' | 'simple'; children: React.ReactNode }) {
   return (
     <div className="grid min-h-screen bg-background text-foreground transition-colors duration-300 lg:grid-cols-[1.05fr_0.95fr]">
-      <div className="relative hidden overflow-hidden p-10 lg:flex lg:flex-col lg:justify-between">
+      <div className="relative hidden overflow-hidden bg-primary-500 p-10 text-white lg:flex lg:flex-col lg:justify-between">
         <div className="brand-glow absolute inset-0" />
         <div className="relative flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-primary-500 text-white shadow-lg shadow-primary-500/30">
+          <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-mint text-deep-navy shadow-lg shadow-mint/20">
             <Sparkles size={20} />
           </div>
-          <span className="font-semibold">Apex SaaS</span>
+          <span className="font-semibold text-white">Apex SaaS</span>
         </div>
         <div className="relative">
           <motion.div initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} className="max-w-xl">
-            <p className="mb-4 inline-flex rounded-full border border-white/60 bg-white/60 px-3 py-1 text-sm text-primary-600 backdrop-blur dark:border-white/10 dark:bg-white/10 dark:text-primary-200">
+            <p className="mb-4 inline-flex rounded-full border border-mint/40 bg-white/10 px-3 py-1 text-sm text-white backdrop-blur">
               Secure workspace access
             </p>
-            <h1 className="text-5xl font-semibold tracking-tight">{mode === 'signup' ? 'Launch a workspace that feels ready for scale.' : 'Welcome back to your operating system.'}</h1>
-            <p className="mt-5 text-lg leading-8 text-slate-600 dark:text-slate-300">
+            <h1 className="text-5xl font-semibold tracking-tight">{mode === 'signup' ? <>Launch a workspace that feels <span className="text-mint">ready for scale.</span></> : <>Welcome back to your <span className="text-mint">operating system.</span></>}</h1>
+            <p className="mt-5 text-lg leading-8 text-white/85">
               Tickets, API keys, billing, analytics, and automation in one calm control plane.
             </p>
           </motion.div>
           <div className="mt-10 grid max-w-xl gap-3">
             {['JWT-secured authentication', 'Workspace-scoped operations', 'AI-assisted customer workflows'].map((item) => (
-              <div key={item} className="flex items-center gap-3 rounded-2xl border border-white/70 bg-white/70 p-4 shadow-sm backdrop-blur dark:border-white/10 dark:bg-white/10">
-                <ShieldCheck className="text-emerald-500" size={19} />
-                <span className="text-sm font-medium">{item}</span>
+              <div key={item} className="flex items-center gap-3 rounded-2xl border border-white/20 bg-white/10 p-4 text-white shadow-sm backdrop-blur">
+                <ShieldCheck className="text-mint" size={19} />
+                <span className="text-sm font-medium text-white">{item}</span>
               </div>
             ))}
           </div>
         </div>
-        <p className="relative text-sm text-slate-500 dark:text-slate-400">© {new Date().getFullYear()} Apex SaaS</p>
+        <p className="relative text-sm text-white/70">© {new Date().getFullYear()} Apex SaaS</p>
       </div>
       <div className="flex items-center justify-center px-4 py-10 sm:px-6 lg:px-10">
         {children}
@@ -146,7 +146,7 @@ export function LoginPage() {
           <div className="flex justify-end">
             <Link to="/forgot-password" className="text-sm font-medium text-primary-500">Forgot password?</Link>
           </div>
-          <button disabled={isSubmitting} className="flex w-full items-center justify-center gap-2 rounded-2xl bg-primary-500 px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-primary-500/25 disabled:opacity-60">
+          <button disabled={isSubmitting} className="brand-gradient-label flex w-full items-center justify-center gap-2 rounded-2xl bg-brand-gradient px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-primary-500/25 transition hover:brightness-105 disabled:opacity-60">
             {isSubmitting ? <Loader2 className="animate-spin" size={18} /> : <>Sign in <ArrowRight size={18} /></>}
           </button>
         </form>

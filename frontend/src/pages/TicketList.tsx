@@ -144,13 +144,13 @@ export default function TicketList() {
 
 function TicketCard({ ticket, selected, onToggle, onDragStart }: { ticket: Ticket; selected: boolean; onToggle: () => void; onDragStart: () => void }) {
   return (
-    <Link draggable onDragStart={onDragStart} to={`/tickets/${ticket.id}`} className={`block rounded-2xl border bg-white p-4 transition hover:-translate-y-0.5 hover:shadow-lg dark:bg-white/5 ${selected ? 'border-primary-400 ring-2 ring-primary-200 dark:ring-primary-500/20' : 'border-slate-200 dark:border-white/10'}`}>
+    <Link draggable onDragStart={onDragStart} to={`/tickets/${ticket.id}`} className={`block rounded-2xl border bg-white p-4 transition hover:-translate-y-0.5 hover:shadow-lg dark:bg-white/5 ${selected ? 'border-mint ring-2 ring-mint/40 dark:ring-mint/30' : 'border-slate-200 dark:border-white/10'}`}>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="font-mono text-[11px] uppercase text-slate-400">#{ticket.id.slice(0, 8)}</p>
           <p className="mt-1 line-clamp-2 font-medium">{ticket.title}</p>
         </div>
-        <button type="button" aria-label="Select ticket" onClick={(event) => { event.preventDefault(); onToggle() }} className={`rounded-lg p-1 ${selected ? 'bg-primary-500 text-white' : 'text-slate-400 hover:bg-slate-100 dark:hover:bg-white/10'}`}><CheckSquare size={16} /></button>
+        <button type="button" aria-label="Select ticket" onClick={(event) => { event.preventDefault(); onToggle() }} className={`rounded-lg p-1 ${selected ? 'bg-mint text-deep-navy' : 'text-slate-400 hover:bg-slate-100 dark:hover:bg-white/10'}`}><CheckSquare size={16} /></button>
       </div>
       <div className="mt-3"><PriorityBadge value={ticket.priority} /></div>
       <div className="mt-3 flex items-center gap-2 text-xs text-slate-500"><UserRound size={14} />{ticket.customerName || ticket.customerEmail || 'Customer'}</div>

@@ -10,6 +10,10 @@ export default {
       colors: {
         background: 'rgb(var(--background) / <alpha-value>)',
         foreground: 'rgb(var(--foreground) / <alpha-value>)',
+        'deep-navy': 'rgb(var(--deep-navy) / <alpha-value>)',
+        'deep-blue': 'rgb(var(--deep-blue) / <alpha-value>)',
+        'ice-blue': 'rgb(var(--ice-blue) / <alpha-value>)',
+        mint: 'rgb(var(--mint) / <alpha-value>)',
         surface: 'rgb(var(--surface) / <alpha-value>)',
         card: 'rgb(var(--surface) / <alpha-value>)',
         popover: 'rgb(var(--surface) / <alpha-value>)',
@@ -18,9 +22,9 @@ export default {
         muted: 'rgb(var(--muted) / <alpha-value>)',
         ring: 'rgb(var(--primary) / <alpha-value>)',
         primary: {
-          50: '#EAF4FB', 100: '#D5E9F7', 200: '#ABD3EF', 300: '#80BDE7',
-          400: '#398FCB', 500: 'rgb(var(--primary) / <alpha-value>)',
-          600: '#0D5D9F', 700: '#0B4A7F', 800: '#0C3150', 900: '#111439',
+          50: '#E5F5FF', 100: '#CCEAF9', 200: '#A6D8F1', 300: '#7CC6E9',
+          400: '#429DCE', 500: 'rgb(var(--primary) / <alpha-value>)',
+          600: '#0D619E', 700: '#07518A', 800: '#0B3E62', 900: '#10243A',
           DEFAULT: 'rgb(var(--primary) / <alpha-value>)'
         },
         slate: {
@@ -37,18 +41,19 @@ export default {
           950: 'rgb(var(--slate-950) / <alpha-value>)'
         },
         zinc: {
-          800: '#1A1E4B',
-          900: '#171B48',
-          950: '#111439'
+          800: '#183A59',
+          900: '#14314F',
+          950: '#10243A'
         },
         sky: {
-          400: '#68FFD7',
+          400: '#80FFD9',
           500: 'rgb(var(--sky) / <alpha-value>)',
-          600: '#00D9A1'
+          600: '#00B98F'
         }
       },
       backgroundImage: {
-        'brand-gradient': 'var(--brand-gradient)'
+        'brand-gradient': 'var(--brand-gradient)',
+        'brand-secondary-gradient': 'var(--brand-secondary-gradient)'
       }
     },
   },
