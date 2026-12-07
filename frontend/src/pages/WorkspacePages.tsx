@@ -1,11 +1,12 @@
 import {
-  Activity, ArrowUpRight, Bell, Building2, CheckCircle2, Copy, CreditCard, Download, Globe2, KeyRound,
-  Lock, Palette, RefreshCcw, Search, Settings, ShieldCheck, Smartphone, Trash2, Upload, UserPlus, Users, Webhook, LucideIcon
+  Activity, ArrowUpRight, Bell, Building2, CheckCircle2, Copy, CreditCard, Download, Globe2,
+  Lock, Palette, RefreshCcw, Search, Settings, Smartphone, Trash2, Upload, UserPlus, Users, LucideIcon
 } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { EmptyState, ErrorState, PageHeader, SkeletonPanel, StatCard } from '@/components/common'
+import { useTheme } from '@/contexts/ThemeContext'
 import { auditLogApi, billingApi, organizationApi, profileApi, workspaceSettingsApi } from '@/lib/api'
 import type { InvoiceResponse, PaymentMethodResponse, SubscriptionResponse } from '@/lib/api'
 
@@ -597,15 +598,6 @@ function Toggle({ label, description, checked, onChange }: { label: string; desc
   )
 }
 
-function ComingSoonPanel({ title, description }: { title: string; description: string }) {
-  return (
-    <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-6 text-center dark:border-white/15 dark:bg-white/5">
-      <h3 className="font-semibold">{title}</h3>
-      <p className="mx-auto mt-2 max-w-md text-sm text-slate-500">{description}</p>
-    </div>
-  )
-}
-
 function DeactivateWorkspaceDialog({ workspaceName, onClose }: { workspaceName: string; onClose: () => void }) {
   const [confirmText, setConfirmText] = useState('')
   const queryClient = useQueryClient()
@@ -653,14 +645,17 @@ export function SettingsPage() {
   const queryClient = useQueryClient()
   const [activeTab, setActiveTab] = useState('General')
   const [dangerDialogOpen, setDangerDialogOpen] = useState(false)
+  const { setTheme } = useTheme()
   const organization = useQuery({ queryKey: ['organization'], queryFn: organizationApi.get })
   const settings = useQuery({ queryKey: ['workspace-settings'], queryFn: workspaceSettingsApi.get })
-  const updateSettings = useMutation({ mutationFn: workspaceSettingsApi.update, onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['workspace-settings'] }); toast.success('Workspace settings saved') } })
-  const tabs = [['General', Settings], ['Appearance', Palette], ['Notifications', Bell], ['Security', ShieldCheck], ['API', KeyRound], ['Integrations', Webhook], ['Danger Zone', Trash2]] as const
+  const updateSettings = useMutation({ mutationFn: workspaceSettingsApi.update, onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['workspace-settings'] }); toast.success('Workspace settings saved') }, onError: () => toast.error('Could not save workspace settings') })
+  const updateOrganization = useMutation({ mutationFn: organizationApi.update, onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['organization'] }); toast.success('Workspace name saved') }, onError: () => toast.error('Could not save workspace name') })
+  useEffect(() => { if (settings.data?.theme) setTheme(settings.data.theme as 'light' | 'dark' | 'system') }, [settings.data?.theme, setTheme])
+  const tabs = [['General', Settings], ['Appearance', Palette], ['Notifications', Bell], ['Danger Zone', Trash2]] as const
 
   return (
     <div className="space-y-6">
-      <PageHeader eyebrow="Workspace" title="Settings" description="Configure workspace defaults, appearance, notifications, security, API access, integrations, and critical actions." />
+        <PageHeader eyebrow="Workspace" title="Settings" description="Configure workspace defaults, appearance, notifications, and critical actions." />
       <div className="grid gap-4 lg:grid-cols-[18rem_1fr]">
         <Card className="p-3">
           {tabs.map(([label, Icon]) => (
@@ -679,7 +674,7 @@ export function SettingsPage() {
             <h2 className="font-semibold">General settings</h2>
             {settings.isLoading ? <SkeletonPanel /> : (
               <div className="mt-5 grid gap-4 md:grid-cols-2">
-                <ReadOnlyInput label="Workspace name" value={organization.data?.name ?? ''} />
+                <EditableInput label="Workspace name" value={organization.data?.name ?? ''} onBlur={(name) => updateOrganization.mutate({ name })} />
                 <EditableInput label="Default timezone" value={settings.data?.timezone ?? ''} onBlur={(timezone) => updateSettings.mutate({ timezone })} />
                 <EditableInput label="Support sender" value={settings.data?.supportSender ?? ''} onBlur={(supportSender) => updateSettings.mutate({ supportSender })} />
                 <EditableInput label="Data retention" value={String(settings.data?.dataRetentionDays ?? 365)} onBlur={(value) => updateSettings.mutate({ dataRetentionDays: Number(value) })} />
@@ -697,7 +692,7 @@ export function SettingsPage() {
                   <span className="text-sm text-slate-500">Theme</span>
                   <select
                     value={settings.data?.theme ?? 'system'}
-                    onChange={(event) => updateSettings.mutate({ theme: event.target.value })}
+                    onChange={(event) => { const theme = event.target.value as 'light' | 'dark' | 'system'; setTheme(theme); updateSettings.mutate({ theme }) }}
                     className="mt-2 h-11 w-full rounded-2xl border border-slate-200 bg-slate-50 px-3 text-sm dark:border-white/10 dark:bg-white/5"
                   >
                     <option value="system">System</option>
@@ -741,33 +736,6 @@ export function SettingsPage() {
                 />
               </div>
             )}
-          </Card>
-        )}
-
-        {activeTab === 'Security' && (
-          <Card>
-            <h2 className="font-semibold">Security</h2>
-            <div className="mt-5">
-              <ComingSoonPanel title="Security controls are not built yet" description="SSO, session limits, and IP allowlisting will live here once implemented on the backend." />
-            </div>
-          </Card>
-        )}
-
-        {activeTab === 'API' && (
-          <Card>
-            <h2 className="font-semibold">API</h2>
-            <div className="mt-5">
-              <ComingSoonPanel title="Manage keys from the API Keys page" description="Full key creation, scopes, and revocation already live under Platform -> API Keys." />
-            </div>
-          </Card>
-        )}
-
-        {activeTab === 'Integrations' && (
-          <Card>
-            <h2 className="font-semibold">Integrations</h2>
-            <div className="mt-5">
-              <ComingSoonPanel title="Manage connections from the Integrations page" description="Slack, email, webhooks, and CRM connections live under Platform -> Integrations." />
-            </div>
           </Card>
         )}
 
@@ -839,6 +807,7 @@ export function ProfilePage() {
 
 function EditableInput({ label, value, onBlur }: { label: string; value: string; onBlur: (value: string) => void }) {
   const [draft, setDraft] = useState(value)
+  useEffect(() => setDraft(value), [value])
   return <label className="block"><span className="text-sm text-slate-500">{label}</span><input className="mt-2 h-11 w-full rounded-2xl border border-slate-200 bg-slate-50 px-3 text-sm dark:border-white/10 dark:bg-white/5" value={draft} onChange={(event) => setDraft(event.target.value)} onBlur={() => onBlur(draft)} /></label>
 }
 

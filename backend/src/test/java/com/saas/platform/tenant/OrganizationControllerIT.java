@@ -48,6 +48,21 @@ public class OrganizationControllerIT extends AbstractIntegrationTest {
         assertThat(workspaces.getBody()).contains("tenant-consistent", "tenant-consistent");
     }
 
+    @Test
+    void deactivationRequiresTheWorkspaceNameAndWritesAnAuditRecord() {
+        String token = signup("tenant-danger", "owner@danger.example.com");
+        ResponseEntity<String> wrongName = restTemplate.exchange("/api/v1/organization", HttpMethod.DELETE,
+                new HttpEntity<>(Map.of("confirmationName", "wrong"), bearer(token)), String.class);
+        ResponseEntity<String> deactivated = restTemplate.exchange("/api/v1/organization", HttpMethod.DELETE,
+                new HttpEntity<>(Map.of("confirmationName", "tenant-danger"), bearer(token)), String.class);
+        long auditCount = new JdbcTemplate(dataSource).queryForObject(
+                "SELECT count(*) FROM audit_logs WHERE tenant_id='tenant-danger' AND action='WORKSPACE_DEACTIVATED'", Long.class);
+
+        assertThat(wrongName.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+        assertThat(deactivated.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(auditCount).isGreaterThanOrEqualTo(1);
+    }
+
     private String signup(String tenantId, String email) {
         return (String) restTemplate.postForEntity("/api/auth/signup",
                 Map.of("tenantId", tenantId, "tenantName", tenantId, "email", email, "password", "password123", "firstName", "Test", "lastName", "User"), Map.class).getBody().get("token");

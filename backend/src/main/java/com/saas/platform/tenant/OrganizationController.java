@@ -118,6 +118,7 @@ public class OrganizationController {
      * deletes wired up.
      */
     @DeleteMapping
+    @Audited(action = "WORKSPACE_DEACTIVATED", category = "WORKSPACE", entityType = "Tenant")
     @org.springframework.security.access.prepost.PreAuthorize("hasRole('OWNER')")
     public ResponseEntity<OrganizationResponse> deactivate(@Valid @RequestBody DeactivateRequest request,
                                                             @AuthenticationPrincipal JwtAuthentication principal) {
