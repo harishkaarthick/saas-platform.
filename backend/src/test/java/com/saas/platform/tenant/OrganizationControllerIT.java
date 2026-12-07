@@ -30,8 +30,22 @@ public class OrganizationControllerIT extends AbstractIntegrationTest {
                 new HttpEntity<>(bearer(token)), String.class);
 
         assertThat(updated.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(updated.getBody()).contains("Tenant Prime", "PRO", "billing@example.com");
+        assertThat(updated.getBody()).contains("Tenant Prime", "FREE", "billing@example.com");
         assertThat(members.getBody()).contains("owner@a.example.com");
+    }
+
+    @Test
+    void workspaceSwitcherAndOrganizationExposeTheSameTenantNameAndPlanSource() {
+        String token = signup("tenant-consistent", "owner@consistent.example.com");
+        HttpEntity<Void> request = new HttpEntity<>(bearer(token));
+
+        ResponseEntity<String> organization = restTemplate.exchange("/api/v1/organization", HttpMethod.GET, request, String.class);
+        ResponseEntity<String> workspaces = restTemplate.exchange("/api/v1/workspaces", HttpMethod.GET, request, String.class);
+
+        assertThat(organization.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(workspaces.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(organization.getBody()).contains("tenant-consistent", "\"plan\":\"FREE\"");
+        assertThat(workspaces.getBody()).contains("tenant-consistent", "tenant-consistent");
     }
 
     private String signup(String tenantId, String email) {

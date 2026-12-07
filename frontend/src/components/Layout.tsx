@@ -23,9 +23,11 @@ import {
   X
 } from 'lucide-react'
 import { ReactNode, useMemo, useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { Link, useLocation } from 'react-router-dom'
 import { useTheme } from '@/contexts/ThemeContext'
 import { useAuthStore } from '@/store/auth'
+import { organizationApi } from '@/lib/api'
 
 const navGroups = [
   {
@@ -60,6 +62,10 @@ const navGroups = [
 
 function Sidebar({ collapsed, onClose }: { collapsed: boolean; onClose?: () => void }) {
   const location = useLocation()
+  const selectedWorkspace = useAuthStore((state) => state.selectedWorkspace)
+  const organization = useQuery({ queryKey: ['organization'], queryFn: organizationApi.get })
+  const workspaceName = organization.data?.name ?? selectedWorkspace?.workspaceName ?? 'Workspace'
+  const plan = organization.data?.plan || 'FREE'
   const logout = useAuthStore((state) => state.logout)
 
   return (
@@ -75,7 +81,7 @@ function Sidebar({ collapsed, onClose }: { collapsed: boolean; onClose?: () => v
         {!collapsed && (
           <div className="min-w-0">
             <p className="truncate text-sm font-semibold text-slate-950 dark:text-white">Apex SaaS</p>
-            <p className="truncate text-xs text-slate-500 dark:text-slate-400">Enterprise workspace</p>
+            <p className="truncate text-xs text-slate-500 dark:text-slate-400">{workspaceName}</p>
           </div>
         )}
         {onClose && (
@@ -90,8 +96,8 @@ function Sidebar({ collapsed, onClose }: { collapsed: boolean; onClose?: () => v
           <div className="h-8 w-8 rounded-xl bg-gradient-to-br from-indigo-500 to-emerald-400" />
           {!collapsed && (
             <div className="min-w-0">
-              <p className="truncate text-xs font-semibold text-slate-900 dark:text-white">Acme Growth</p>
-              <p className="truncate text-xs text-slate-500">Pro plan</p>
+              <p className="truncate text-xs font-semibold text-slate-900 dark:text-white">{workspaceName}</p>
+              <p className="truncate text-xs text-slate-500">{plan} plan</p>
             </div>
           )}
         </div>
@@ -104,7 +110,7 @@ function Sidebar({ collapsed, onClose }: { collapsed: boolean; onClose?: () => v
             <div className="space-y-1">
               {group.items.map((item) => {
                 const Icon = item.icon
-                const active = location.pathname === item.path || (item.path === '/dashboard' && location.pathname === '/')
+                const active = location.pathname === item.path || location.pathname.startsWith(`${item.path}/`) || (item.path === '/dashboard' && location.pathname === '/')
                 return (
                   <Link
                     key={item.path}

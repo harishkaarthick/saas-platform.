@@ -4,6 +4,8 @@ import com.saas.platform.audit.Audited;
 import com.saas.platform.account.Membership;
 import com.saas.platform.account.MembershipRepository;
 import com.saas.platform.auth.JwtTokenProvider.JwtAuthentication;
+import com.saas.platform.billing.Subscription;
+import com.saas.platform.billing.SubscriptionRepository;
 import com.saas.platform.user.UserRepository;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
@@ -26,21 +28,24 @@ public class OrganizationController {
     private final MembershipRepository membershipRepository;
     private final OrganizationInviteRepository inviteRepository;
     private final InvitationService invitationService;
+    private final SubscriptionRepository subscriptionRepository;
 
     public OrganizationController(TenantRepository tenantRepository, UserRepository userRepository,
                                    MembershipRepository membershipRepository,
-                                   OrganizationInviteRepository inviteRepository, InvitationService invitationService) {
+                                   OrganizationInviteRepository inviteRepository, InvitationService invitationService,
+                                   SubscriptionRepository subscriptionRepository) {
         this.tenantRepository = tenantRepository;
         this.userRepository = userRepository;
         this.membershipRepository = membershipRepository;
         this.inviteRepository = inviteRepository;
         this.invitationService = invitationService;
+        this.subscriptionRepository = subscriptionRepository;
     }
 
     @GetMapping
     public ResponseEntity<OrganizationResponse> current(@AuthenticationPrincipal JwtAuthentication principal) {
         return tenantRepository.findById(principal.tenantId())
-                .map(tenant -> ResponseEntity.ok(OrganizationResponse.from(tenant)))
+                .map(tenant -> ResponseEntity.ok(toResponse(tenant)))
                 .orElseGet(() -> ResponseEntity.<OrganizationResponse>notFound().build());
     }
 
@@ -53,7 +58,7 @@ public class OrganizationController {
             if (request.billingEmail() != null) tenant.setBillingEmail(request.billingEmail());
             if (request.settings() != null) tenant.setSettings(request.settings());
             tenant.setUpdatedAt(Instant.now());
-            return ResponseEntity.ok(OrganizationResponse.from(tenantRepository.save(tenant)));
+            return ResponseEntity.ok(toResponse(tenantRepository.save(tenant)));
         }).orElseGet(() -> ResponseEntity.<OrganizationResponse>notFound().build());
     }
 
@@ -122,7 +127,7 @@ public class OrganizationController {
             }
             tenant.setStatus("DEACTIVATED");
             tenant.setUpdatedAt(Instant.now());
-            return ResponseEntity.ok(OrganizationResponse.from(tenantRepository.save(tenant)));
+            return ResponseEntity.ok(toResponse(tenantRepository.save(tenant)));
         }).orElseGet(() -> ResponseEntity.<OrganizationResponse>notFound().build());
     }
 
@@ -144,10 +149,18 @@ public class OrganizationController {
 
     public record UpdateOrganizationRequest(String name, String plan, @Email String billingEmail, String settings) {}
     public record OrganizationResponse(String id, String name, String plan, String billingEmail, String settings, String status, Instant createdAt, Instant updatedAt) {
-        static OrganizationResponse from(Tenant tenant) {
-            return new OrganizationResponse(tenant.getId(), tenant.getName(), tenant.getPlan(), tenant.getBillingEmail(),
+        static OrganizationResponse from(Tenant tenant, String plan) {
+            return new OrganizationResponse(tenant.getId(), tenant.getName(), plan, tenant.getBillingEmail(),
                     tenant.getSettings(), tenant.getStatus(), tenant.getCreatedAt(), tenant.getUpdatedAt());
         }
+    }
+
+    private OrganizationResponse toResponse(Tenant tenant) {
+        String plan = subscriptionRepository.findByTenantId(tenant.getId())
+                .filter(subscription -> subscription.getStatus() != com.saas.platform.billing.SubscriptionStatus.EXPIRED)
+                .map(Subscription::getPlan)
+                .orElse("FREE");
+        return OrganizationResponse.from(tenant, plan);
     }
     public record MemberResponse(UUID id, String email, String firstName, String lastName, String role, Instant createdAt) {
         static MemberResponse from(Membership membership) {

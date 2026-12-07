@@ -126,6 +126,7 @@ function SearchBar({ placeholder = 'Search', value, onChange }: { placeholder?: 
 
 export function BillingPage() {
   const queryClient = useQueryClient()
+  const organization = useQuery({ queryKey: ['organization'], queryFn: organizationApi.get })
   const [invoicePage, setInvoicePage] = useState(0)
   const [invoiceStatus, setInvoiceStatus] = useState('')
   const [invoiceSortBy, setInvoiceSortBy] = useState('createdAt')
@@ -228,7 +229,7 @@ export function BillingPage() {
       )}
 
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-        <StatCard icon={CreditCard} label="Current plan" value={sub?.plan ?? '-'} trend={sub?.billingInterval ?? '-'} />
+        <StatCard icon={CreditCard} label="Current plan" value={organization.data?.plan ?? 'FREE'} trend={sub?.billingInterval ?? 'No subscription'} />
         <StatCard
           icon={Activity}
           label="Workspace users"
@@ -246,9 +247,9 @@ export function BillingPage() {
         <StatCard
           icon={CheckCircle2}
           label="Payment status"
-          value={sub?.status ?? '-'}
-          trend={sub?.cancelAtPeriodEnd ? 'Ending' : 'Auto-pay'}
-          tone={sub ? STATUS_TONE[sub.status] : 'emerald'}
+          value={sub?.status ?? 'NO PLAN'}
+          trend={sub ? (sub.cancelAtPeriodEnd ? 'Ending' : 'Auto-pay') : 'No subscription'}
+          tone={sub ? STATUS_TONE[sub.status] : 'amber'}
         />
       </div>
 
@@ -807,7 +808,7 @@ export function OrganizationPage() {
   return (
     <div className="space-y-6">
       <PageHeader eyebrow="Organization" title="Organization" description="Profile, logo, team members, departments, permissions, and invites." actions={<button className="inline-flex items-center gap-2 rounded-2xl bg-indigo-500 px-4 py-2.5 text-sm font-semibold text-white"><UserPlus size={16} /> Invite users</button>} />
-      <div className="grid gap-4 lg:grid-cols-[22rem_1fr]"><Card><div className="flex h-24 w-24 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 to-emerald-400 text-2xl font-semibold text-white">{initials(organization.data?.name)}</div><button className="mt-4 inline-flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-sm dark:border-white/10"><Upload size={15} /> Upload logo</button><h2 className="mt-6 font-semibold">{organization.data?.name ?? 'Organization'}</h2><p className="text-sm text-slate-500">{organization.data?.plan ?? 'STARTER'} plan</p><EditableInput label="Billing email" value={organization.data?.billingEmail ?? ''} onBlur={(billingEmail) => updateOrganization.mutate({ billingEmail })} /></Card><Card><h2 className="mb-5 font-semibold">Team permissions</h2>{members.isLoading ? <SkeletonPanel /> : <DataTable columns={['Member', 'Email', 'Role', 'Permission']} rows={memberRows.map((member) => [fullName(member.firstName, member.lastName), member.email, member.role, <Badge key={member.id}>{member.role === 'OWNER' ? 'Full access' : 'Scoped access'}</Badge>])} />}</Card></div>
+      <div className="grid gap-4 lg:grid-cols-[22rem_1fr]"><Card><div className="flex h-24 w-24 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 to-emerald-400 text-2xl font-semibold text-white">{initials(organization.data?.name)}</div><button className="mt-4 inline-flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-sm dark:border-white/10"><Upload size={15} /> Upload logo</button><h2 className="mt-6 font-semibold">{organization.data?.name ?? 'Organization'}</h2><p className="text-sm text-slate-500">{organization.data?.plan || 'FREE'} plan</p><EditableInput label="Billing email" value={organization.data?.billingEmail ?? ''} onBlur={(billingEmail) => updateOrganization.mutate({ billingEmail })} /></Card><Card><h2 className="mb-5 font-semibold">Team permissions</h2>{members.isLoading ? <SkeletonPanel /> : <DataTable columns={['Member', 'Email', 'Role', 'Permission']} rows={memberRows.map((member) => [fullName(member.firstName, member.lastName), member.email, member.role, <Badge key={member.id}>{member.role === 'OWNER' ? 'Full access' : 'Scoped access'}</Badge>])} />}</Card></div>
       <Card><h2 className="mb-5 font-semibold">Departments</h2><div className="grid gap-3 md:grid-cols-3">{['Support', 'Platform', 'Revenue'].map((department) => <div key={department} className="rounded-2xl bg-slate-50 p-4 dark:bg-white/5"><p className="font-medium">{department}</p><p className="text-sm text-slate-500">Policies and members configured</p></div>)}</div></Card>
     </div>
   )
