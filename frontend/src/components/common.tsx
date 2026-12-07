@@ -220,7 +220,7 @@ export function PageHeader({
   return (
     <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
       <div>
-        {eyebrow && <p className="mb-2 text-xs font-semibold uppercase tracking-[0.22em] text-indigo-500">{eyebrow}</p>}
+        {eyebrow && <p className="mb-2 text-xs font-semibold uppercase tracking-[0.22em] text-primary-500">{eyebrow}</p>}
         <h1 className="text-3xl font-semibold tracking-tight text-slate-950 dark:text-white">{title}</h1>
         {description && <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500 dark:text-slate-400">{description}</p>}
       </div>
@@ -234,16 +234,16 @@ export function StatCard({
   label,
   value,
   trend,
-  tone = 'indigo'
+  tone = 'primary'
 }: {
   icon: LucideIcon
   label: string
   value: string
   trend: string
-  tone?: 'indigo' | 'emerald' | 'amber' | 'rose'
+  tone?: 'primary' | 'emerald' | 'amber' | 'rose'
 }) {
   const tones = {
-    indigo: 'bg-indigo-500/10 text-indigo-500',
+    primary: 'bg-primary-500/10 text-primary-500',
     emerald: 'bg-emerald-500/10 text-emerald-500',
     amber: 'bg-amber-500/10 text-amber-500',
     rose: 'bg-rose-500/10 text-rose-500'
@@ -286,7 +286,7 @@ export function SkeletonPanel({ rows = 4 }: { rows?: number }) {
 export function EmptyState({ title, description, action }: { title: string; description: string; action?: ReactNode }) {
   return (
     <div className="rounded-2xl border border-dashed border-slate-300 bg-white/70 p-10 text-center dark:border-white/15 dark:bg-zinc-900/60">
-      <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-500/10 text-indigo-500">
+      <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-primary-500/10 text-primary-500">
         <Loader2 size={24} />
       </div>
       <h3 className="font-semibold text-slate-950 dark:text-white">{title}</h3>

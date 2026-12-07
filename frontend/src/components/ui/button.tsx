@@ -10,8 +10,8 @@ export function Button({ className, variant = 'default', ...props }: ButtonProps
     <button
       className={cn(
         'inline-flex h-10 items-center justify-center rounded-md px-4 text-sm font-medium transition-colors disabled:opacity-50',
-        variant === 'default' && 'bg-slate-900 text-white hover:bg-slate-800',
-        variant === 'outline' && 'border border-slate-300 bg-white hover:bg-slate-50',
+        variant === 'default' && 'bg-primary text-white hover:bg-primary-600',
+        variant === 'outline' && 'border border-border bg-card hover:bg-slate-50',
         variant === 'ghost' && 'hover:bg-slate-100',
         className
       )}

@@ -9,7 +9,7 @@ function MarketingNav() {
     <header className="fixed inset-x-0 top-0 z-30 border-b border-white/40 bg-white/80 backdrop-blur-xl dark:border-white/10 dark:bg-zinc-950/75">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <Link to="/" className="flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-2xl bg-indigo-500 text-white shadow-lg shadow-indigo-500/25">
+          <div className="flex h-9 w-9 items-center justify-center rounded-2xl bg-primary-500 text-white shadow-lg shadow-primary-500/25">
             <Sparkles size={18} />
           </div>
           <span className="text-sm font-semibold text-slate-950 dark:text-white">Apex SaaS</span>
@@ -58,14 +58,14 @@ function MarketingFooter() {
 
 export function HomePage() {
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-slate-950 dark:bg-[#09090B] dark:text-white">
+    <div className="min-h-screen bg-background text-foreground">
       <MarketingNav />
       <section className="relative overflow-hidden pt-28">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_10%,rgba(99,102,241,0.24),transparent_32%),radial-gradient(circle_at_80%_18%,rgba(16,185,129,0.18),transparent_30%)]" />
+        <div className="brand-glow absolute inset-0" />
         <div className="relative mx-auto max-w-7xl px-4 pb-16 sm:px-6 lg:px-8">
           <div className="grid items-center gap-12 lg:grid-cols-[0.95fr_1.05fr]">
             <motion.div initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} className="pt-10">
-              <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-indigo-200 bg-white/70 px-3 py-1.5 text-sm text-indigo-600 shadow-sm backdrop-blur dark:border-indigo-400/20 dark:bg-white/5 dark:text-indigo-300">
+              <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-primary-200 bg-white/70 px-3 py-1.5 text-sm text-primary-600 shadow-sm backdrop-blur dark:border-primary-400/20 dark:bg-white/5 dark:text-primary-300">
                 <Rocket size={15} />
                 Series A-ready customer operations
               </div>
@@ -76,7 +76,7 @@ export function HomePage() {
                 A polished control plane for support, billing, API access, AI automation, and workspace intelligence.
               </p>
               <div className="mt-8 flex flex-wrap items-center gap-3">
-                <Link to="/signup" className="inline-flex items-center gap-2 rounded-2xl bg-indigo-500 px-5 py-3 text-sm font-semibold text-white shadow-xl shadow-indigo-500/25">
+                <Link to="/signup" className="inline-flex items-center gap-2 rounded-2xl bg-primary-500 px-5 py-3 text-sm font-semibold text-white shadow-xl shadow-primary-500/25">
                   Create workspace <ArrowRight size={16} />
                 </Link>
                 <Link to="/features" className="rounded-2xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-700 shadow-sm dark:border-white/10 dark:bg-white/5 dark:text-slate-200">
@@ -101,7 +101,7 @@ export function HomePage() {
                     </div>
                   ))}
                 </div>
-                <div className="mt-4 h-56 rounded-2xl bg-gradient-to-br from-slate-950 via-indigo-950 to-emerald-900 p-5 text-white">
+                <div className="mt-4 h-56 rounded-2xl bg-brand-gradient p-5 text-slate-950">
                   <div className="flex h-full items-end gap-2">
                     {[36, 54, 44, 72, 62, 88, 78, 94, 84, 100].map((height, index) => (
                       <motion.div
@@ -149,7 +149,7 @@ function Sections() {
         <div className="grid gap-4 md:grid-cols-3">
           {features.map(([title, description, Icon]) => (
             <div key={title} className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-white/10 dark:bg-zinc-900">
-              <div className="mb-5 flex h-11 w-11 items-center justify-center rounded-2xl bg-indigo-500/10 text-indigo-500"><Icon size={21} /></div>
+              <div className="mb-5 flex h-11 w-11 items-center justify-center rounded-2xl bg-primary-500/10 text-primary-500"><Icon size={21} /></div>
               <h2 className="text-lg font-semibold">{title}</h2>
               <p className="mt-2 text-sm leading-6 text-slate-500 dark:text-slate-400">{description}</p>
             </div>
@@ -159,7 +159,7 @@ function Sections() {
       <section className="bg-white py-16 dark:bg-zinc-950">
         <div className="mx-auto grid max-w-7xl gap-8 px-4 sm:px-6 lg:grid-cols-3 lg:px-8">
           {['Starter', 'Growth', 'Scale'].map((plan, index) => (
-            <div key={plan} className={`rounded-2xl border p-6 ${index === 1 ? 'border-indigo-500 bg-indigo-500 text-white shadow-xl shadow-indigo-500/20' : 'border-slate-200 bg-slate-50 dark:border-white/10 dark:bg-white/5'}`}>
+            <div key={plan} className={`rounded-2xl border p-6 ${index === 1 ? 'border-primary-500 bg-primary-500 text-white shadow-xl shadow-primary-500/20' : 'border-slate-200 bg-slate-50 dark:border-white/10 dark:bg-white/5'}`}>
               <h3 className="text-lg font-semibold">{plan}</h3>
               <p className="mt-3 text-4xl font-semibold">${[29, 99, 249][index]}<span className="text-sm font-normal opacity-70">/mo</span></p>
               <ul className="mt-6 space-y-3 text-sm">
@@ -188,10 +188,10 @@ function Sections() {
 
 export function SimpleMarketingPage({ title, subtitle, kind }: { title: string; subtitle: string; kind?: 'contact' | 'legal' }) {
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-slate-950 dark:bg-[#09090B] dark:text-white">
+    <div className="min-h-screen bg-background text-foreground">
       <MarketingNav />
       <main className="mx-auto max-w-5xl px-4 pb-20 pt-32 sm:px-6 lg:px-8">
-        <div className="mb-8 inline-flex rounded-full bg-indigo-500/10 px-3 py-1 text-sm font-medium text-indigo-500">Apex SaaS</div>
+        <div className="mb-8 inline-flex rounded-full bg-primary-500/10 px-3 py-1 text-sm font-medium text-primary-500">Apex SaaS</div>
         <h1 className="text-4xl font-semibold tracking-tight sm:text-6xl">{title}</h1>
         <p className="mt-5 max-w-2xl text-lg leading-8 text-slate-600 dark:text-slate-300">{subtitle}</p>
         <div className="mt-10 grid gap-4 md:grid-cols-3">
@@ -199,7 +199,7 @@ export function SimpleMarketingPage({ title, subtitle, kind }: { title: string; 
             <div key={item} className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-white/10 dark:bg-zinc-900">
               {[Lock, Rocket, Globe2][index] && (() => {
                 const Icon = [Lock, Rocket, Globe2][index]
-                return <Icon className="mb-5 text-indigo-500" size={22} />
+                return <Icon className="mb-5 text-primary-500" size={22} />
               })()}
               <h2 className="font-semibold">{item}</h2>
               <p className="mt-2 text-sm leading-6 text-slate-500 dark:text-slate-400">

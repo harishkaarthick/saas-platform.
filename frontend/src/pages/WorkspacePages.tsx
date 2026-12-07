@@ -106,9 +106,9 @@ function Card({ children, className = '' }: { children: React.ReactNode; classNa
   return <section className={`rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-white/10 dark:bg-zinc-900 ${className}`}>{children}</section>
 }
 
-function Badge({ children, tone = 'indigo' }: { children: React.ReactNode; tone?: 'indigo' | 'emerald' | 'amber' | 'red' | 'slate' }) {
+function Badge({ children, tone = 'primary' }: { children: React.ReactNode; tone?: 'primary' | 'emerald' | 'amber' | 'red' | 'slate' }) {
   const tones = {
-    indigo: 'bg-indigo-500/10 text-indigo-500',
+    primary: 'bg-primary-500/10 text-primary-500',
     emerald: 'bg-emerald-500/10 text-emerald-500',
     amber: 'bg-amber-500/10 text-amber-500',
     red: 'bg-red-500/10 text-red-500',
@@ -221,7 +221,7 @@ export function BillingPage() {
                 {cancelMutation.isPending ? 'Cancelling...' : 'Cancel plan'}
               </button>
             )}
-            <button onClick={() => upgradeMutation.mutate()} disabled={upgradeMutation.isPending || !GROWTH_PLAN_PRICE_ID} title={!GROWTH_PLAN_PRICE_ID ? 'Set VITE_STRIPE_GROWTH_PRICE_ID to enable checkout' : undefined} className="inline-flex items-center gap-2 rounded-2xl bg-indigo-500 px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60">
+            <button onClick={() => upgradeMutation.mutate()} disabled={upgradeMutation.isPending || !GROWTH_PLAN_PRICE_ID} title={!GROWTH_PLAN_PRICE_ID ? 'Set VITE_STRIPE_GROWTH_PRICE_ID to enable checkout' : undefined} className="inline-flex items-center gap-2 rounded-2xl bg-primary-500 px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60">
               <ArrowUpRight size={16} /> {upgradeMutation.isPending ? 'Redirecting...' : !GROWTH_PLAN_PRICE_ID ? 'Checkout unavailable' : 'Upgrade plan'}
             </button>
           </div>
@@ -234,7 +234,7 @@ export function BillingPage() {
         <EmptyState
           title="No active subscription"
           description="This workspace doesn't have a subscription yet. Start a checkout to activate a paid plan."
-          action={<div><button onClick={() => upgradeMutation.mutate()} disabled={!GROWTH_PLAN_PRICE_ID || upgradeMutation.isPending} className="rounded-xl bg-indigo-500 px-4 py-2 text-sm font-semibold text-white disabled:opacity-60">{GROWTH_PLAN_PRICE_ID ? 'Start checkout' : 'Checkout unavailable'}</button>{!GROWTH_PLAN_PRICE_ID && <p className="mt-2 text-xs text-slate-500">Set VITE_STRIPE_GROWTH_PRICE_ID to enable checkout.</p>}</div>}
+          action={<div><button onClick={() => upgradeMutation.mutate()} disabled={!GROWTH_PLAN_PRICE_ID || upgradeMutation.isPending} className="rounded-xl bg-primary-500 px-4 py-2 text-sm font-semibold text-white disabled:opacity-60">{GROWTH_PLAN_PRICE_ID ? 'Start checkout' : 'Checkout unavailable'}</button>{!GROWTH_PLAN_PRICE_ID && <p className="mt-2 text-xs text-slate-500">Set VITE_STRIPE_GROWTH_PRICE_ID to enable checkout.</p>}</div>}
         />
       )}
 
@@ -276,7 +276,7 @@ export function BillingPage() {
                     <span>{USAGE_LABELS[type] ?? type}</span>
                     <span className="text-slate-500">{formatUsageValue(type, quantity)}</span>
                   </div>
-                  <div className="h-3 rounded-full bg-slate-100 dark:bg-white/10"><div className="h-full w-full rounded-full bg-indigo-500" /></div>
+                  <div className="h-3 rounded-full bg-slate-100 dark:bg-white/10"><div className="h-full w-full rounded-full bg-primary-500" /></div>
                 </div>
               ))}
               {Object.keys(usage.data).length === 0 && <EmptyState title="No usage yet" description="Usage will appear here once this workspace starts generating activity." />}
@@ -360,8 +360,8 @@ export function BillingPage() {
                 invoice.paymentMethod ?? '-',
                 <Badge key={`${invoice.id}-status`} tone={invoice.status === 'PAID' ? 'emerald' : invoice.status === 'OPEN' ? 'amber' : 'red'}>{invoice.status}</Badge>,
                 <div key={`${invoice.id}-links`} className="flex gap-2">
-                  {invoice.invoicePdfUrl && <a className="text-indigo-500 hover:underline" href={invoice.invoicePdfUrl} target="_blank" rel="noreferrer">PDF</a>}
-                  {invoice.hostedInvoiceUrl && <a className="text-indigo-500 hover:underline" href={invoice.hostedInvoiceUrl} target="_blank" rel="noreferrer">Stripe</a>}
+                  {invoice.invoicePdfUrl && <a className="text-primary-500 hover:underline" href={invoice.invoicePdfUrl} target="_blank" rel="noreferrer">PDF</a>}
+                  {invoice.hostedInvoiceUrl && <a className="text-primary-500 hover:underline" href={invoice.hostedInvoiceUrl} target="_blank" rel="noreferrer">Stripe</a>}
                   {!invoice.invoicePdfUrl && !invoice.hostedInvoiceUrl && '-'}
                 </div>
               ])}
@@ -388,7 +388,7 @@ export function AuditLogsPage() {
   const rows = data?.content ?? []
   return (
     <div className="space-y-6">
-      <PageHeader eyebrow="Security" title="Audit Logs" description="Search activity by actor, action, timestamp, IP address, and entity." actions={<button className="inline-flex items-center gap-2 rounded-2xl bg-indigo-500 px-4 py-2.5 text-sm font-semibold text-white"><Download size={16} /> Export</button>} />
+      <PageHeader eyebrow="Security" title="Audit Logs" description="Search activity by actor, action, timestamp, IP address, and entity." actions={<button className="inline-flex items-center gap-2 rounded-2xl bg-primary-500 px-4 py-2.5 text-sm font-semibold text-white"><Download size={16} /> Export</button>} />
       <div className="grid gap-4 md:grid-cols-3"><SearchBar placeholder="Search actions" value={action} onChange={setAction} /><input aria-label="Entity type" placeholder="Entity type" value={entityType} onChange={(event) => setEntityType(event.target.value)} className="rounded-2xl border border-slate-200 bg-white px-3 py-2 text-sm dark:border-white/10 dark:bg-zinc-900" /><select className="rounded-2xl border border-slate-200 bg-white px-3 py-2 text-sm dark:border-white/10 dark:bg-zinc-900"><option>Newest first</option></select></div>
       <div className="grid gap-4 lg:grid-cols-[20rem_1fr]">
         <Card><h2 className="font-semibold">Timeline</h2><div className="mt-5 space-y-5">{rows.map((row) => <TimelineItem key={row.id} title={row.action} meta={`${row.userId ?? 'System'} - ${formatDate(row.createdAt)}`} />)}</div></Card>
@@ -463,7 +463,7 @@ function InviteMemberModal({ open, onClose }: { open: boolean; onClose: () => vo
           </div>
           <div className="flex justify-end gap-2 pt-2">
             <button type="button" onClick={onClose} className="rounded-xl border border-slate-200 px-4 py-2 text-sm dark:border-white/10">Cancel</button>
-            <button type="submit" disabled={mutation.isPending} className="rounded-xl bg-indigo-500 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">
+            <button type="submit" disabled={mutation.isPending} className="rounded-xl bg-primary-500 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">
               {mutation.isPending ? 'Sending...' : 'Send invite'}
             </button>
           </div>
@@ -508,7 +508,7 @@ export function WorkspacePage() {
   const invitationHistory = inviteRows.filter((invite) => invite.status !== 'PENDING')
   return (
     <div className="space-y-6">
-      <PageHeader eyebrow="Workspace" title="Workspace" description="Workspace details, members, roles, invitations, projects, and operating statistics." actions={<button onClick={() => setInviteOpen(true)} className="inline-flex items-center gap-2 rounded-2xl bg-indigo-500 px-4 py-2.5 text-sm font-semibold text-white"><UserPlus size={16} /> Invite member</button>} />
+      <PageHeader eyebrow="Workspace" title="Workspace" description="Workspace details, members, roles, invitations, projects, and operating statistics." actions={<button onClick={() => setInviteOpen(true)} className="inline-flex items-center gap-2 rounded-2xl bg-primary-500 px-4 py-2.5 text-sm font-semibold text-white"><UserPlus size={16} /> Invite member</button>} />
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4"><StatCard icon={Building2} label="Workspace" value={organization.data?.name ?? 'Workspace'} trend={organization.data?.plan ?? 'Plan'} /><StatCard icon={Users} label="Members" value={String(memberRows.length)} trend="Active" tone="emerald" /><StatCard icon={Globe2} label="Timezone" value={settings.data?.timezone ?? 'UTC'} trend={settings.data?.theme ?? 'system'} /><StatCard icon={Activity} label="Routing" value={settings.data?.defaultTicketRouting ?? 'round_robin'} trend="Default" tone="emerald" /></div>
       <div className="grid gap-4 lg:grid-cols-[1fr_24rem]">
         <Card><h2 className="mb-5 font-semibold">Members and roles</h2>{members.isLoading ? <SkeletonPanel /> : <DataTable columns={['Name', 'Email', 'Role', 'Status']} rows={memberRows.map((member) => [fullName(member.firstName, member.lastName), member.email, member.role, <Badge key={member.id} tone="emerald">Active</Badge>])} />}</Card>
@@ -585,7 +585,7 @@ function InvitationRow({ invite, onCopy, onResend, onRevoke, busy }: { invite: {
 
 function StatusBadge({ status }: { status: string }) {
   const value = status.toUpperCase()
-  const tone = value === 'ACCEPTED' ? 'emerald' : value === 'EXPIRED' ? 'amber' : value === 'REVOKED' ? 'red' : 'indigo'
+  const tone = value === 'ACCEPTED' ? 'emerald' : value === 'EXPIRED' ? 'amber' : value === 'REVOKED' ? 'red' : 'primary'
   return <Badge tone={tone}>{value}</Badge>
 }
 
@@ -600,7 +600,7 @@ function Toggle({ label, description, checked, onChange }: { label: string; desc
         role="switch"
         aria-checked={checked}
         onClick={() => onChange(!checked)}
-        className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${checked ? 'bg-indigo-500' : 'bg-slate-200 dark:bg-white/10'}`}
+        className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${checked ? 'bg-primary-500' : 'bg-slate-200 dark:bg-white/10'}`}
       >
         <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform ${checked ? 'translate-x-5' : 'translate-x-0.5'}`} />
       </button>
@@ -672,7 +672,7 @@ export function SettingsPage() {
             <button
               key={label}
               onClick={() => setActiveTab(label)}
-              className={`mb-1 flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-sm font-medium ${activeTab === label ? 'bg-indigo-500 text-white' : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/10'}`}
+              className={`mb-1 flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-sm font-medium ${activeTab === label ? 'bg-primary-500 text-white' : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/10'}`}
             >
               <Icon size={17} />{label}
             </button>
@@ -715,11 +715,11 @@ export function SettingsPage() {
                   <div className="mt-2 flex items-center gap-3">
                     <input
                       type="color"
-                      value={settings.data?.brandColor ?? '#6366f1'}
+                      value={settings.data?.brandColor ?? '#635BFF'}
                       onChange={(event) => updateSettings.mutate({ brandColor: event.target.value })}
                       className="h-11 w-14 cursor-pointer rounded-xl border border-slate-200 bg-transparent dark:border-white/10"
                     />
-                    <span className="text-sm text-slate-500">{settings.data?.brandColor ?? '#6366f1'}</span>
+                    <span className="text-sm text-slate-500">{settings.data?.brandColor ?? '#635BFF'}</span>
                   </div>
                 </label>
               </div>
@@ -785,8 +785,8 @@ export function OrganizationPage() {
   const memberRows = members.data ?? []
   return (
     <div className="space-y-6">
-      <PageHeader eyebrow="Organization" title="Organization" description="Profile, logo, team members, departments, permissions, and invites." actions={<button className="inline-flex items-center gap-2 rounded-2xl bg-indigo-500 px-4 py-2.5 text-sm font-semibold text-white"><UserPlus size={16} /> Invite users</button>} />
-      <div className="grid gap-4 lg:grid-cols-[22rem_1fr]"><Card><div className="flex h-24 w-24 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 to-emerald-400 text-2xl font-semibold text-white">{initials(organization.data?.name)}</div><h2 className="mt-6 font-semibold">{organization.data?.name ?? 'Organization'}</h2><p className="text-sm text-slate-500">{organization.data?.plan || 'FREE'} plan</p><EditableInput label="Billing email" value={organization.data?.billingEmail ?? ''} onBlur={(billingEmail) => updateOrganization.mutate({ billingEmail })} /></Card><Card><h2 className="mb-5 font-semibold">Team permissions</h2>{members.isLoading ? <SkeletonPanel /> : <DataTable columns={['Member', 'Email', 'Role', 'Permission']} rows={memberRows.map((member) => [fullName(member.firstName, member.lastName), member.email, member.role, <Badge key={member.id}>{member.role === 'OWNER' ? 'Full access' : 'Scoped access'}</Badge>])} />}</Card></div>
+      <PageHeader eyebrow="Organization" title="Organization" description="Profile, logo, team members, departments, permissions, and invites." actions={<button className="inline-flex items-center gap-2 rounded-2xl bg-primary-500 px-4 py-2.5 text-sm font-semibold text-white"><UserPlus size={16} /> Invite users</button>} />
+      <div className="grid gap-4 lg:grid-cols-[22rem_1fr]"><Card><div className="flex h-24 w-24 items-center justify-center rounded-2xl bg-brand-gradient text-2xl font-semibold text-slate-950">{initials(organization.data?.name)}</div><h2 className="mt-6 font-semibold">{organization.data?.name ?? 'Organization'}</h2><p className="text-sm text-slate-500">{organization.data?.plan || 'FREE'} plan</p><EditableInput label="Billing email" value={organization.data?.billingEmail ?? ''} onBlur={(billingEmail) => updateOrganization.mutate({ billingEmail })} /></Card><Card><h2 className="mb-5 font-semibold">Team permissions</h2>{members.isLoading ? <SkeletonPanel /> : <DataTable columns={['Member', 'Email', 'Role', 'Permission']} rows={memberRows.map((member) => [fullName(member.firstName, member.lastName), member.email, member.role, <Badge key={member.id}>{member.role === 'OWNER' ? 'Full access' : 'Scoped access'}</Badge>])} />}</Card></div>
       <Card><h2 className="mb-5 font-semibold">Departments</h2><div className="grid gap-3 md:grid-cols-3">{['Support', 'Platform', 'Revenue'].map((department) => <div key={department} className="rounded-2xl bg-slate-50 p-4 dark:bg-white/5"><p className="font-medium">{department}</p><p className="text-sm text-slate-500">Policies and members configured</p></div>)}</div></Card>
     </div>
   )
@@ -798,14 +798,14 @@ export function ApiDocsPage() {
   -H "Content-Type: application/json" \\
   -d '{"title":"Billing issue","priority":"HIGH"}'`
   const response = `{\n  "id": "ticket_01J4",\n  "status": "OPEN",\n  "priority": "HIGH",\n  "createdAt": "2026-07-24T09:42:00Z"\n}`
-  return <div className="space-y-6"><PageHeader eyebrow="Developers" title="API Documentation" description="Quick start, authentication, endpoints, examples, responses, and copy-ready snippets." actions={<button onClick={() => copy(request)} className="inline-flex items-center gap-2 rounded-2xl bg-indigo-500 px-4 py-2.5 text-sm font-semibold text-white"><Copy size={16} /> Copy quick start</button>} /><div className="grid gap-4 lg:grid-cols-[18rem_1fr]"><Card className="p-3">{['Quick Start', 'Authentication', 'Endpoints', 'Requests', 'Responses'].map((item) => <a key={item} href={`#${item.toLowerCase().replace(' ', '-')}`} className="block rounded-2xl px-3 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/10">{item}</a>)}</Card><div className="space-y-4"><DocSection id="quick-start" title="Quick Start" body="Create a scoped API key, pass it as X-API-Key, and send JSON payloads to public endpoints." code={request} /><DocSection id="authentication" title="Authentication" body="API keys are tenant-scoped and can be revoked from the API Keys page." code={'X-API-Key: sk_live_xxxxxxxxxxxxxxxx'} /><DocSection id="endpoints" title="Endpoints" body="Tickets can be created through the public ticket API while admin operations remain JWT protected." code={'POST /api/v1/tickets\nGET /api/v1/tickets/{id}'} /><DocSection id="responses" title="Response Examples" body="Responses use predictable JSON objects with resource IDs, status fields, and timestamps." code={response} /></div></div></div>
+  return <div className="space-y-6"><PageHeader eyebrow="Developers" title="API Documentation" description="Quick start, authentication, endpoints, examples, responses, and copy-ready snippets." actions={<button onClick={() => copy(request)} className="inline-flex items-center gap-2 rounded-2xl bg-primary-500 px-4 py-2.5 text-sm font-semibold text-white"><Copy size={16} /> Copy quick start</button>} /><div className="grid gap-4 lg:grid-cols-[18rem_1fr]"><Card className="p-3">{['Quick Start', 'Authentication', 'Endpoints', 'Requests', 'Responses'].map((item) => <a key={item} href={`#${item.toLowerCase().replace(' ', '-')}`} className="block rounded-2xl px-3 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/10">{item}</a>)}</Card><div className="space-y-4"><DocSection id="quick-start" title="Quick Start" body="Create a scoped API key, pass it as X-API-Key, and send JSON payloads to public endpoints." code={request} /><DocSection id="authentication" title="Authentication" body="API keys are tenant-scoped and can be revoked from the API Keys page." code={'X-API-Key: sk_live_xxxxxxxxxxxxxxxx'} /><DocSection id="endpoints" title="Endpoints" body="Tickets can be created through the public ticket API while admin operations remain JWT protected." code={'POST /api/v1/tickets\nGET /api/v1/tickets/{id}'} /><DocSection id="responses" title="Response Examples" body="Responses use predictable JSON objects with resource IDs, status fields, and timestamps." code={response} /></div></div></div>
 }
 
 export function ProfilePage() {
   const queryClient = useQueryClient()
   const profile = useQuery({ queryKey: ['profile'], queryFn: profileApi.get })
   const updateProfile = useMutation({ mutationFn: profileApi.update, onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['profile'] }); toast.success('Profile saved') }, onError: () => toast.error('Could not save profile') })
-  return <div className="space-y-6"><PageHeader eyebrow="Account" title="Profile" description="Manage your personal information." actions={<button disabled={!profile.data || updateProfile.isPending} onClick={() => profile.data && updateProfile.mutate({ firstName: profile.data.firstName ?? '', lastName: profile.data.lastName ?? '', email: profile.data.email })} className="rounded-2xl bg-indigo-500 px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60">{updateProfile.isPending ? 'Saving…' : 'Save changes'}</button>} /><Card><h2 className="font-semibold">Personal information</h2>{profile.isLoading ? <SkeletonPanel /> : profile.isError ? <ErrorState onRetry={() => profile.refetch()} /> : <div className="mt-5 grid gap-4 md:grid-cols-2"><EditableInput label="First name" value={profile.data?.firstName ?? ''} onBlur={(firstName) => updateProfile.mutate({ firstName })} /><EditableInput label="Last name" value={profile.data?.lastName ?? ''} onBlur={(lastName) => updateProfile.mutate({ lastName })} /><EditableInput label="Email" value={profile.data?.email ?? ''} onBlur={(email) => updateProfile.mutate({ email })} /><ReadOnlyInput label="Role" value={profile.data?.role ?? ''} /></div>}</Card></div>
+  return <div className="space-y-6"><PageHeader eyebrow="Account" title="Profile" description="Manage your personal information." actions={<button disabled={!profile.data || updateProfile.isPending} onClick={() => profile.data && updateProfile.mutate({ firstName: profile.data.firstName ?? '', lastName: profile.data.lastName ?? '', email: profile.data.email })} className="rounded-2xl bg-primary-500 px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60">{updateProfile.isPending ? 'Saving…' : 'Save changes'}</button>} /><Card><h2 className="font-semibold">Personal information</h2>{profile.isLoading ? <SkeletonPanel /> : profile.isError ? <ErrorState onRetry={() => profile.refetch()} /> : <div className="mt-5 grid gap-4 md:grid-cols-2"><EditableInput label="First name" value={profile.data?.firstName ?? ''} onBlur={(firstName) => updateProfile.mutate({ firstName })} /><EditableInput label="Last name" value={profile.data?.lastName ?? ''} onBlur={(lastName) => updateProfile.mutate({ lastName })} /><EditableInput label="Email" value={profile.data?.email ?? ''} onBlur={(email) => updateProfile.mutate({ email })} /><ReadOnlyInput label="Role" value={profile.data?.role ?? ''} /></div>}</Card></div>
 }
 function EditableInput({ label, value, onBlur }: { label: string; value: string; onBlur: (value: string) => void }) {
   const [draft, setDraft] = useState(value)
@@ -818,7 +818,7 @@ function ReadOnlyInput({ label, value }: { label: string; value: string }) {
 }
 
 function TimelineItem({ title, meta }: { title: string; meta: string }) {
-  return <div className="flex gap-3"><div className="mt-1 h-2.5 w-2.5 rounded-full bg-indigo-500 ring-4 ring-indigo-500/10" /><div><p className="text-sm font-medium">{title}</p><p className="text-xs text-slate-500">{meta}</p></div></div>
+  return <div className="flex gap-3"><div className="mt-1 h-2.5 w-2.5 rounded-full bg-primary-500 ring-4 ring-primary-500/10" /><div><p className="text-sm font-medium">{title}</p><p className="text-xs text-slate-500">{meta}</p></div></div>
 }
 
 function DataTable({ columns, rows }: { columns: string[]; rows: React.ReactNode[][] }) {

@@ -321,7 +321,7 @@ function DashboardCustomizer({
                 setOpen(false)
               }}
               disabled={isSaving || !hasChanges}
-              className="rounded-xl bg-indigo-500 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-indigo-600 disabled:cursor-not-allowed disabled:opacity-50"
+              className="rounded-xl bg-primary-500 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-primary-600 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {isSaving ? 'Saving…' : 'Save'}
             </button>
@@ -339,7 +339,7 @@ const INSIGHT_STYLES: Record<
   POSITIVE: { icon: TrendingUp, badge: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400', iconClass: 'text-emerald-500' },
   NEGATIVE: { icon: TrendingDown, badge: 'bg-rose-50 text-rose-700 dark:bg-rose-500/10 dark:text-rose-400', iconClass: 'text-rose-500' },
   WARNING: { icon: AlertTriangle, badge: 'bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-400', iconClass: 'text-amber-500' },
-  RECOMMENDATION: { icon: Lightbulb, badge: 'bg-indigo-50 text-indigo-700 dark:bg-indigo-500/10 dark:text-indigo-400', iconClass: 'text-indigo-500' }
+  RECOMMENDATION: { icon: Lightbulb, badge: 'bg-primary-50 text-primary-700 dark:bg-primary-500/10 dark:text-primary-400', iconClass: 'text-primary-500' }
 }
 
 function InsightsSection({ rangeParams, enabled }: { rangeParams: AnalyticsRangeParams; enabled: boolean }) {
@@ -353,7 +353,7 @@ function InsightsSection({ rangeParams, enabled }: { rangeParams: AnalyticsRange
   return (
     <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-white/10 dark:bg-zinc-900">
       <div className="mb-4 flex items-center gap-2">
-        <Sparkles className="h-5 w-5 text-indigo-500" />
+        <Sparkles className="h-5 w-5 text-primary-500" />
         <h3 className="text-base font-semibold text-slate-900 dark:text-white">AI Insights</h3>
       </div>
 
@@ -452,7 +452,7 @@ function ForecastSection({ rangeParams, enabled }: { rangeParams: AnalyticsRange
     <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-white/10 dark:bg-zinc-900">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <TrendingUp className="h-5 w-5 text-indigo-500" />
+          <TrendingUp className="h-5 w-5 text-primary-500" />
           <h3 className="text-base font-semibold text-slate-900 dark:text-white">Forecasting</h3>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -463,7 +463,7 @@ function ForecastSection({ rangeParams, enabled }: { rangeParams: AnalyticsRange
                 onClick={() => setMetric(option.key)}
                 className={`px-3 py-1.5 text-xs font-medium transition-colors ${
                   metric === option.key
-                    ? 'bg-indigo-500 text-white'
+                    ? 'bg-primary-500 text-white'
                     : 'bg-white text-slate-600 hover:bg-slate-50 dark:bg-zinc-900 dark:text-slate-300 dark:hover:bg-white/5'
                 }`}
               >
@@ -478,7 +478,7 @@ function ForecastSection({ rangeParams, enabled }: { rangeParams: AnalyticsRange
                 onClick={() => setHorizon(days)}
                 className={`px-3 py-1.5 text-xs font-medium transition-colors ${
                   horizon === days
-                    ? 'bg-indigo-500 text-white'
+                    ? 'bg-primary-500 text-white'
                     : 'bg-white text-slate-600 hover:bg-slate-50 dark:bg-zinc-900 dark:text-slate-300 dark:hover:bg-white/5'
                 }`}
               >
@@ -530,14 +530,14 @@ function ForecastSection({ rangeParams, enabled }: { rangeParams: AnalyticsRange
                 stackId="band"
                 stroke="none"
                 fill="currentColor"
-                className="text-indigo-200 dark:text-indigo-500/20"
+                className="text-primary-200 dark:text-primary-500/20"
                 name="bandRange"
               />
-              <Line type="monotone" dataKey="actual" stroke="#6366f1" strokeWidth={2} dot={false} name="actual" />
+              <Line type="monotone" dataKey="actual" stroke="rgb(var(--primary))" strokeWidth={2} dot={false} name="actual" />
               <Line
                 type="monotone"
                 dataKey="predicted"
-                stroke="#6366f1"
+                stroke="rgb(var(--primary))"
                 strokeWidth={2}
                 strokeDasharray="5 4"
                 dot={false}
@@ -579,8 +579,8 @@ function formatPct(value: number | null | undefined) {
   return `${sign}${v.toFixed(1)}%`
 }
 
-function trendTone(value: number | null | undefined): 'emerald' | 'rose' | 'indigo' {
-  if (value === null || value === undefined || value === 0) return 'indigo'
+function trendTone(value: number | null | undefined): 'emerald' | 'rose' | 'primary' {
+  if (value === null || value === undefined || value === 0) return 'primary'
   return value > 0 ? 'emerald' : 'rose'
 }
 
@@ -683,7 +683,7 @@ export default function AnalyticsPage() {
                 onClick={() => setRange(option.key)}
                 className={`rounded-2xl border px-3.5 py-2 text-sm font-medium transition-colors ${
                   range === option.key
-                    ? 'border-indigo-500 bg-indigo-500 text-white'
+                    ? 'border-primary-500 bg-primary-500 text-white'
                     : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 dark:border-white/10 dark:bg-zinc-900 dark:text-slate-300'
                 }`}
               >
@@ -1106,7 +1106,7 @@ function RevenueDayView({ date, onViewInvoices }: { date: string; onViewInvoices
           label="Plan"
           value={data.subscription?.plan ?? '—'}
           trend={data.subscription?.status ?? 'No subscription'}
-          tone="indigo"
+          tone="primary"
         />
       </div>
 
@@ -1116,7 +1116,7 @@ function RevenueDayView({ date, onViewInvoices }: { date: string; onViewInvoices
           {data.payments.length > 0 && (
             <button
               onClick={() => onViewInvoices(date)}
-              className="flex items-center gap-1 text-sm font-medium text-indigo-500 hover:underline"
+              className="flex items-center gap-1 text-sm font-medium text-primary-500 hover:underline"
             >
               View all invoices
               <ChevronRight size={14} />
@@ -1284,7 +1284,7 @@ function RevenueInvoicesView({
 
   return (
     <div className="space-y-4">
-      <StatCard icon={CreditCard} label="Invoices this day" value={String(data?.total ?? 0)} trend={date} tone="indigo" />
+      <StatCard icon={CreditCard} label="Invoices this day" value={String(data?.total ?? 0)} trend={date} tone="primary" />
       <DrillDownTable<PaymentRecord>
         columns={[
           { key: 'description', label: 'Description', render: (r) => r.description ?? '—' },
@@ -1351,7 +1351,7 @@ function InvoiceDetailView({ invoiceId }: { invoiceId: string }) {
     <div className="space-y-5">
       <div className="grid grid-cols-2 gap-3">
         <StatCard icon={DollarSign} label="Amount" value={formatCurrency(p.amount)} trend={p.currency.toUpperCase()} tone="emerald" />
-        <StatCard icon={CreditCard} label="Status" value={p.status} trend={data.subscription?.plan ?? 'No plan'} tone="indigo" />
+        <StatCard icon={CreditCard} label="Status" value={p.status} trend={data.subscription?.plan ?? 'No plan'} tone="primary" />
       </div>
       <div className="rounded-2xl border border-slate-200 p-5 dark:border-white/10">
         <dl className="space-y-3 text-sm">
@@ -1542,8 +1542,8 @@ function OverviewSection({ data }: { data: AnalyticsDashboardResponse }) {
       <StatCard icon={Activity} label="Active Users" value={o.activeUsers.toLocaleString()} trend="In range" />
       <StatCard icon={UserPlus} label="New Users" value={o.newUsers.toLocaleString()} trend={formatPct(o.userGrowthPct)} tone={trendTone(o.userGrowthPct)} />
       <StatCard icon={DollarSign} label="Total Revenue" value={formatCurrency(o.totalRevenue)} trend={formatPct(o.revenueGrowthPct)} tone={trendTone(o.revenueGrowthPct)} />
-      <StatCard icon={CreditCard} label="MRR" value={formatCurrency(o.mrr)} trend="Run-rate" tone="indigo" />
-      <StatCard icon={TrendingUp} label="ARR" value={formatCurrency(o.arr)} trend="Run-rate" tone="indigo" />
+      <StatCard icon={CreditCard} label="MRR" value={formatCurrency(o.mrr)} trend="Run-rate" tone="primary" />
+      <StatCard icon={TrendingUp} label="ARR" value={formatCurrency(o.arr)} trend="Run-rate" tone="primary" />
       <StatCard icon={Zap} label="API Requests" value={o.apiRequests.toLocaleString()} trend={formatPct(o.apiRequestGrowthPct)} tone={trendTone(o.apiRequestGrowthPct)} />
       <StatCard icon={Database} label="Storage Usage" value={formatBytes(o.storageUsedBytes)} trend="Current" />
       <StatCard icon={Server} label="Active Sessions" value={o.activeSessions.toLocaleString()} trend="Last 24h" />
@@ -1574,7 +1574,7 @@ function ChartsSection({ data, onDrill }: { data: AnalyticsDashboardResponse; on
               <XAxis dataKey="date" tick={{ fontSize: 11 }} />
               <YAxis tick={{ fontSize: 11 }} />
               <Tooltip />
-              <Line type="monotone" dataKey="totalUsers" name="Total users" stroke="#6366F1" strokeWidth={3} dot={false} />
+              <Line type="monotone" dataKey="totalUsers" name="Total users" stroke="rgb(var(--primary))" strokeWidth={3} dot={false} />
               <Line type="monotone" dataKey="newUsers" name="New users" stroke="#10B981" strokeWidth={2} dot={false} />
             </LineChart>
           </ResponsiveContainer>
@@ -1618,7 +1618,7 @@ function ChartsSection({ data, onDrill }: { data: AnalyticsDashboardResponse; on
               <XAxis dataKey="date" tick={{ fontSize: 11 }} />
               <YAxis tick={{ fontSize: 11 }} />
               <Tooltip />
-              <Bar dataKey="value" name="Requests" fill="#6366F1" radius={[8, 8, 0, 0]} />
+              <Bar dataKey="value" name="Requests" fill="rgb(var(--primary))" radius={[8, 8, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         ) : (
@@ -1657,7 +1657,7 @@ function ChartsSection({ data, onDrill }: { data: AnalyticsDashboardResponse; on
               <XAxis dataKey="month" tick={{ fontSize: 11 }} />
               <YAxis tick={{ fontSize: 11 }} />
               <Tooltip />
-              <Bar dataKey="activeUsers" name="MAU" fill="#8B5CF6" radius={[8, 8, 0, 0]} />
+              <Bar dataKey="activeUsers" name="MAU" fill="rgb(var(--primary))" radius={[8, 8, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         ) : (
@@ -1673,7 +1673,7 @@ function ChartsSection({ data, onDrill }: { data: AnalyticsDashboardResponse; on
               <XAxis dataKey="date" tick={{ fontSize: 11 }} />
               <YAxis tick={{ fontSize: 11 }} />
               <Tooltip />
-              <Line type="monotone" dataKey="activeSubscriptions" name="Active subs" stroke="#6366F1" strokeWidth={3} dot={false} />
+              <Line type="monotone" dataKey="activeSubscriptions" name="Active subs" stroke="rgb(var(--primary))" strokeWidth={3} dot={false} />
               <Line type="monotone" dataKey="newSubscriptions" name="New subs" stroke="#10B981" strokeWidth={2} dot={false} />
             </LineChart>
           </ResponsiveContainer>
@@ -1824,13 +1824,13 @@ function AdvancedAnalyticsSection({
         <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-400">Advanced Analytics</h2>
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
           <StatCard icon={TrendingDown} label="Churn Rate" value={`${metrics.churnRatePct.toFixed(1)}%`} trend="This period" tone={metrics.churnRatePct > 5 ? 'rose' : 'emerald'} />
-          <StatCard icon={DollarSign} label="ARPU" value={formatCurrency(metrics.arpu)} trend="Per active user" tone="indigo" />
-          <StatCard icon={Gauge} label="Customer Lifetime Value" value={formatCurrency(metrics.customerLifetimeValue)} trend="Estimated" tone="indigo" />
+          <StatCard icon={DollarSign} label="ARPU" value={formatCurrency(metrics.arpu)} trend="Per active user" tone="primary" />
+          <StatCard icon={Gauge} label="Customer Lifetime Value" value={formatCurrency(metrics.customerLifetimeValue)} trend="Estimated" tone="primary" />
           <StatCard icon={RefreshCcw} label="Net Revenue Retention" value={`${metrics.netRevenueRetentionPct.toFixed(1)}%`} trend="vs prior period" tone={metrics.netRevenueRetentionPct >= 100 ? 'emerald' : 'rose'} />
           <StatCard icon={RefreshCcw} label="Gross Revenue Retention" value={`${metrics.grossRevenueRetentionPct.toFixed(1)}%`} trend="Excl. expansion" tone={metrics.grossRevenueRetentionPct >= 90 ? 'emerald' : 'rose'} />
           <StatCard icon={Zap} label="Avg API Response Time" value={metrics.avgApiResponseTimeMs ? `${metrics.avgApiResponseTimeMs.toFixed(0)} ms` : 'No data'} trend="This period" />
           <StatCard icon={Timer} label="Avg Session Duration" value={formatMinutes(metrics.avgSessionDurationMinutes)} trend="Ended sessions" />
-          <StatCard icon={Activity} label="Trial → Active Rate" value={`${metrics.trialConversionRatePct.toFixed(1)}%`} trend="Approximate*" tone="indigo" />
+          <StatCard icon={Activity} label="Trial → Active Rate" value={`${metrics.trialConversionRatePct.toFixed(1)}%`} trend="Approximate*" tone="primary" />
         </div>
         <p className="mt-2 text-xs text-slate-400">
           * Trial → Active rate is a proxy based on current subscription status, not a tracked cohort conversion — the schema doesn't retain a
@@ -1847,7 +1847,7 @@ function AdvancedAnalyticsSection({
                 <XAxis dataKey="hourOfDay" tick={{ fontSize: 11 }} tickFormatter={(h) => `${h}:00`} />
                 <YAxis tick={{ fontSize: 11 }} />
                 <Tooltip labelFormatter={(h) => `${h}:00`} />
-                <Bar dataKey="requestCount" name="Requests" fill="#6366F1" radius={[8, 8, 0, 0]} />
+                <Bar dataKey="requestCount" name="Requests" fill="rgb(var(--primary))" radius={[8, 8, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           ) : (
@@ -2003,7 +2003,7 @@ function Panel({
           onHintClick ? (
             <button
               onClick={onHintClick}
-              className="text-xs font-medium text-indigo-500 hover:text-indigo-600 hover:underline"
+              className="text-xs font-medium text-primary-500 hover:text-primary-600 hover:underline"
             >
               {hint}
             </button>

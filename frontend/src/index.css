@@ -2,6 +2,46 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --white-lilac: 248 248 249;
+  --deep-navy: 17 20 57;
+  --primary: 99 91 255;
+  --primary-hex: #635BFF;
+  --sky: 56 189 248;
+  --soft-cyan: 128 233 255;
+  --soft-violet: 139 124 255;
+  --soft-pink: 255 128 181;
+  --white: 255 255 255;
+  --border: 231 232 239;
+  --secondary-text: 102 112 133;
+
+  --background: var(--white-lilac);
+  --foreground: var(--deep-navy);
+  --surface: var(--white);
+  --muted: var(--secondary-text);
+  --brand-gradient: linear-gradient(115deg, rgb(var(--soft-cyan)) 0%, rgb(var(--soft-violet)) 45%, rgb(var(--soft-pink)) 100%);
+
+  --slate-50: var(--white-lilac);
+  --slate-100: 242 243 246;
+  --slate-200: var(--border);
+  --slate-300: 208 211 224;
+  --slate-400: 152 162 179;
+  --slate-500: var(--secondary-text);
+  --slate-600: var(--secondary-text);
+  --slate-700: 52 64 84;
+  --slate-800: 29 36 79;
+  --slate-900: var(--deep-navy);
+  --slate-950: var(--deep-navy);
+}
+
+.dark {
+  --background: var(--deep-navy);
+  --foreground: var(--white-lilac);
+  --surface: 26 30 75;
+  --border: 60 64 105;
+  --muted: 184 189 208;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -11,12 +51,12 @@ html {
 }
 
 body {
-  @apply bg-[#F8FAFC] text-slate-950 antialiased transition-colors duration-300 dark:bg-[#09090B] dark:text-white;
+  @apply bg-background text-foreground antialiased transition-colors duration-300;
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
 }
 
 ::selection {
-  @apply bg-indigo-500 text-white;
+  @apply bg-primary text-white;
 }
 
 button,
@@ -24,5 +64,11 @@ a,
 input,
 select,
 textarea {
-  @apply focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500/20;
+  @apply focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/25;
+}
+
+.brand-glow {
+  background-image:
+    radial-gradient(circle at 28% 18%, rgb(var(--primary) / 0.24), transparent 30%),
+    radial-gradient(circle at 76% 72%, rgb(var(--sky) / 0.2), transparent 30%);
 }

@@ -102,7 +102,7 @@ export default function AcceptInvitePage() {
       <div className="mx-auto flex min-h-[calc(100vh-5rem)] max-w-5xl items-center justify-center">
         <div className="grid w-full overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl shadow-slate-200/70 dark:border-white/10 dark:bg-zinc-900 dark:shadow-black/30 lg:grid-cols-[0.9fr_1.1fr]">
           <div className="bg-slate-950 p-8 text-white">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-500">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary-500">
               <UserPlus size={22} />
             </div>
             <h1 className="mt-8 text-3xl font-semibold">You've been invited</h1>
@@ -131,7 +131,7 @@ export default function AcceptInvitePage() {
               <InviteState title={titleForError(status, errorMessage)} description={descriptionForError(status, errorMessage)} tone="error" />
             ) : invite.data ? (
               <div>
-                <p className="text-sm font-medium text-indigo-500">Workspace invitation</p>
+                <p className="text-sm font-medium text-primary-500">Workspace invitation</p>
                 <h2 className="mt-2 text-2xl font-semibold">{invite.data.workspaceName}</h2>
                 <div className="mt-6 grid gap-3 sm:grid-cols-2">
                   <Info label="Workspace" value={invite.data.workspaceName} />
@@ -158,7 +158,7 @@ export default function AcceptInvitePage() {
                     <button
                       disabled={accept.isPending || signedInAsWrongEmail}
                       onClick={() => accept.mutate(undefined)}
-                      className="inline-flex items-center justify-center gap-2 rounded-2xl bg-indigo-500 px-5 py-3 text-sm font-semibold text-white disabled:opacity-50"
+                      className="inline-flex items-center justify-center gap-2 rounded-2xl bg-primary-500 px-5 py-3 text-sm font-semibold text-white disabled:opacity-50"
                     >
                       {accept.isPending ? <Loader2 className="animate-spin" size={18} /> : <CheckCircle2 size={18} />}
                       Accept invitation
@@ -171,13 +171,13 @@ export default function AcceptInvitePage() {
                           <p className="mt-2 text-sm leading-6 text-slate-500 dark:text-slate-400">
                             Sign in with that email first, then this invite will continue automatically.
                           </p>
-                          <Link to={`/login?redirect=${encodeURIComponent(redirect)}`} className="mt-4 inline-flex items-center justify-center gap-2 rounded-2xl bg-indigo-500 px-5 py-3 text-sm font-semibold text-white">
+                          <Link to={`/login?redirect=${encodeURIComponent(redirect)}`} className="mt-4 inline-flex items-center justify-center gap-2 rounded-2xl bg-primary-500 px-5 py-3 text-sm font-semibold text-white">
                             Sign in to accept
                           </Link>
                         </div>
                       ) : (
                         <>
-                          <Link to={`/login?redirect=${encodeURIComponent(redirect)}`} className="inline-flex items-center justify-center gap-2 rounded-2xl bg-indigo-500 px-5 py-3 text-sm font-semibold text-white">
+                          <Link to={`/login?redirect=${encodeURIComponent(redirect)}`} className="inline-flex items-center justify-center gap-2 rounded-2xl bg-primary-500 px-5 py-3 text-sm font-semibold text-white">
                             Sign in to accept
                           </Link>
                           <form onSubmit={submitNewAccount} className="mt-5 rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-white/10 dark:bg-white/5">
@@ -189,7 +189,7 @@ export default function AcceptInvitePage() {
                                 value={password}
                                 onChange={(event) => setPassword(event.target.value)}
                                 placeholder="Choose a password"
-                                className="h-11 w-full rounded-2xl border border-slate-200 bg-white px-4 pr-10 text-sm outline-none transition focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 dark:border-white/10 dark:bg-zinc-950"
+                                className="h-11 w-full rounded-2xl border border-slate-200 bg-white px-4 pr-10 text-sm outline-none transition focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 dark:border-white/10 dark:bg-zinc-950"
                               />
                               <button
                                 type="button"
@@ -207,7 +207,7 @@ export default function AcceptInvitePage() {
                                 value={confirmPassword}
                                 onChange={(event) => setConfirmPassword(event.target.value)}
                                 placeholder="Confirm password"
-                                className="h-11 w-full rounded-2xl border border-slate-200 bg-white px-4 pr-10 text-sm outline-none transition focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 dark:border-white/10 dark:bg-zinc-950"
+                                className="h-11 w-full rounded-2xl border border-slate-200 bg-white px-4 pr-10 text-sm outline-none transition focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 dark:border-white/10 dark:bg-zinc-950"
                               />
                               <button
                                 type="button"

@@ -59,7 +59,7 @@ export default function ApiKeyManagement() {
         eyebrow="Developer platform"
         title="API Keys"
         description="Create, reveal, copy, expire, and revoke keys for tenant-safe public API access."
-        actions={<button onClick={() => setShowNewKey(true)} className="inline-flex items-center gap-2 rounded-2xl bg-indigo-500 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-indigo-500/20"><Plus size={16} /> Create key</button>}
+        actions={<button onClick={() => setShowNewKey(true)} className="inline-flex items-center gap-2 rounded-2xl bg-primary-500 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-primary-500/20"><Plus size={16} /> Create key</button>}
       />
       {isLoading ? <SkeletonPanel /> : keys?.length ? (
         <div className="grid gap-4 lg:grid-cols-2">
@@ -69,7 +69,7 @@ export default function ApiKeyManagement() {
               <div key={key.id} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-zinc-900">
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex gap-3">
-                    <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-indigo-500/10 text-indigo-500"><Key size={20} /></div>
+                    <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-primary-500/10 text-primary-500"><Key size={20} /></div>
                     <div>
                       <h2 className="font-semibold">{key.name}</h2>
                       <p className="mt-1 font-mono text-sm text-slate-500">{key.keyPrefix}{visible ? '•••• visible preview' : '••••••••••••••••'}</p>
@@ -81,7 +81,7 @@ export default function ApiKeyManagement() {
                   </div>
                 </div>
                 <div className="mt-5 flex flex-wrap gap-2">
-                  {key.scopes.map((scope) => <span key={scope} className="rounded-full bg-indigo-500/10 px-2.5 py-1 text-xs font-medium text-indigo-500">{scope}</span>)}
+                  {key.scopes.map((scope) => <span key={scope} className="rounded-full bg-primary-500/10 px-2.5 py-1 text-xs font-medium text-primary-500">{scope}</span>)}
                 </div>
                 <div className="mt-5 grid gap-3 text-sm text-slate-500 sm:grid-cols-3 dark:text-slate-400">
                   <span>Created {new Date(key.createdAt).toLocaleDateString()}</span>
@@ -92,7 +92,7 @@ export default function ApiKeyManagement() {
             )
           })}
         </div>
-      ) : <EmptyState title="No API keys yet" description="Create a scoped key to connect production integrations." action={<button onClick={() => setShowNewKey(true)} className="rounded-2xl bg-indigo-500 px-4 py-2 text-sm font-semibold text-white">Create first key</button>} />}
+      ) : <EmptyState title="No API keys yet" description="Create a scoped key to connect production integrations." action={<button onClick={() => setShowNewKey(true)} className="rounded-2xl bg-primary-500 px-4 py-2 text-sm font-semibold text-white">Create first key</button>} />}
 
       <div className="rounded-2xl border border-slate-200 bg-slate-950 p-5 text-sm text-emerald-300 shadow-sm dark:border-white/10">
         <pre className="overflow-x-auto">{`curl -X POST https://api.yoursaas.com/api/v1/tickets \\
@@ -102,10 +102,10 @@ export default function ApiKeyManagement() {
       </div>
 
       {showNewKey && <Modal title="Create API Key" onClose={() => setShowNewKey(false)}>
-        <input value={newKeyName} onChange={(event) => setNewKeyName(event.target.value)} placeholder="Production Webhook" className="h-12 w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 text-sm outline-none focus:border-indigo-500 dark:border-white/10 dark:bg-white/5" />
+        <input value={newKeyName} onChange={(event) => setNewKeyName(event.target.value)} placeholder="Production Webhook" className="h-12 w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 text-sm outline-none focus:border-primary-500 dark:border-white/10 dark:bg-white/5" />
         <div className="mt-5 flex justify-end gap-2">
           <button onClick={() => setShowNewKey(false)} className="rounded-xl border border-slate-200 px-4 py-2 text-sm dark:border-white/10">Cancel</button>
-          <button disabled={!newKeyName || createKey.isPending} onClick={() => createKey.mutate(newKeyName)} className="rounded-xl bg-indigo-500 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">{createKey.isPending ? 'Creating...' : 'Create'}</button>
+          <button disabled={!newKeyName || createKey.isPending} onClick={() => createKey.mutate(newKeyName)} className="rounded-xl bg-primary-500 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">{createKey.isPending ? 'Creating...' : 'Create'}</button>
         </div>
       </Modal>}
 

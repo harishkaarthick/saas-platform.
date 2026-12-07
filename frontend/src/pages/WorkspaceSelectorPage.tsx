@@ -79,10 +79,10 @@ export default function WorkspaceSelectorPage() {
                 key={workspace.workspaceId}
                 disabled={selectWorkspace.isPending}
                 onClick={() => selectWorkspace.mutate(workspace.workspaceId)}
-                className="flex w-full items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-slate-50 p-4 text-left transition hover:border-indigo-300 hover:bg-white disabled:opacity-60 dark:border-white/10 dark:bg-white/5 dark:hover:bg-white/10"
+                className="flex w-full items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-slate-50 p-4 text-left transition hover:border-primary-300 hover:bg-white disabled:opacity-60 dark:border-white/10 dark:bg-white/5 dark:hover:bg-white/10"
               >
                 <span className="flex min-w-0 items-center gap-3">
-                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-indigo-500 text-white">
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary-500 text-white">
                     <Building2 size={19} />
                   </span>
                   <span className="min-w-0">

@@ -7,7 +7,7 @@ import { AuditLog, auditLogApi } from '@/lib/api'
 import { toast } from 'sonner'
 
 const pageSize = 25
-const colors = ['#4f46e5', '#059669', '#d97706', '#dc2626', '#0891b2', '#7c3aed']
+const colors = ['rgb(var(--primary))', '#059669', '#d97706', '#dc2626', '#0891b2', 'rgb(var(--sky))']
 
 export default function AuditLogsPage() {
   const [page, setPage] = useState(0)
@@ -128,7 +128,7 @@ export default function AuditLogsPage() {
           <div className="grid gap-4 xl:grid-cols-2">
             <ChartPanel title="Daily Activity">
               <ResponsiveContainer width="100%" height={220}>
-                <LineChart data={stats.data?.activityGraph ?? []}><CartesianGrid strokeDasharray="3 3" opacity={0.12} /><XAxis dataKey="day" tick={{ fontSize: 11 }} /><YAxis tick={{ fontSize: 11 }} /><Tooltip /><Line dataKey="total" stroke="#4f46e5" strokeWidth={3} dot={false} /><Line dataKey="failed" stroke="#dc2626" strokeWidth={2} dot={false} /></LineChart>
+                <LineChart data={stats.data?.activityGraph ?? []}><CartesianGrid strokeDasharray="3 3" opacity={0.12} /><XAxis dataKey="day" tick={{ fontSize: 11 }} /><YAxis tick={{ fontSize: 11 }} /><Tooltip /><Line dataKey="total" stroke="rgb(var(--primary))" strokeWidth={3} dot={false} /><Line dataKey="failed" stroke="#dc2626" strokeWidth={2} dot={false} /></LineChart>
               </ResponsiveContainer>
             </ChartPanel>
             <ChartPanel title="Actions by Category">
@@ -195,7 +195,7 @@ function AuditDrawer({ log, onClose }: { log: AuditLog; onClose: () => void }) {
     <div className="fixed inset-0 z-50 flex justify-end bg-slate-950/40">
       <aside className="h-full w-full max-w-2xl overflow-y-auto bg-white p-6 shadow-2xl dark:bg-zinc-950">
         <div className="flex items-start justify-between gap-4">
-          <div><p className="text-xs uppercase tracking-[0.22em] text-indigo-500">Audit event</p><h2 className="mt-2 text-xl font-semibold">{log.action}</h2><p className="text-sm text-slate-500">{formatDate(log.createdAt)}</p></div>
+          <div><p className="text-xs uppercase tracking-[0.22em] text-primary-500">Audit event</p><h2 className="mt-2 text-xl font-semibold">{log.action}</h2><p className="text-sm text-slate-500">{formatDate(log.createdAt)}</p></div>
           <button onClick={onClose} className="rounded-xl border border-slate-200 p-2 dark:border-white/10"><X size={18} /></button>
         </div>
         <div className="mt-6 grid gap-3 sm:grid-cols-2">
@@ -242,8 +242,8 @@ function FilterSelect({ label, value, options, onChange }: { label: string; valu
   return <select value={value} onChange={(event) => onChange(event.target.value)} className="rounded-xl bg-slate-50 px-3 py-2 text-sm outline-none dark:bg-white/5"><option value="">{label}</option>{options.map((option) => <option key={option} value={option}>{option}</option>)}</select>
 }
 
-function Badge({ children, tone = 'indigo' }: { children: React.ReactNode; tone?: 'indigo' | 'slate' }) {
-  return <span className={`rounded-full px-2 py-1 text-xs font-medium ${tone === 'slate' ? 'bg-slate-100 text-slate-600 dark:bg-white/10 dark:text-slate-300' : 'bg-indigo-500/10 text-indigo-500'}`}>{children}</span>
+function Badge({ children, tone = 'primary' }: { children: React.ReactNode; tone?: 'primary' | 'slate' }) {
+  return <span className={`rounded-full px-2 py-1 text-xs font-medium ${tone === 'slate' ? 'bg-slate-100 text-slate-600 dark:bg-white/10 dark:text-slate-300' : 'bg-primary-500/10 text-primary-500'}`}>{children}</span>
 }
 
 function StatusBadge({ value }: { value: string }) {

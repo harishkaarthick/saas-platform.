@@ -7,7 +7,7 @@ import { AdminUser, UserRole, UserStatus, adminUserApi } from '@/lib/api'
 
 const roles: UserRole[] = ['SUPER_ADMIN', 'SECURITY_ADMIN', 'OWNER', 'ADMIN', 'AGENT', 'USER']
 const statuses: UserStatus[] = ['ACTIVE', 'INACTIVE', 'SUSPENDED', 'LOCKED', 'PENDING_INVITATION', 'DELETED']
-const colors = ['#2563EB', '#059669', '#D97706', '#DC2626', '#7C3AED', '#0891B2']
+const colors = ['rgb(var(--sky))', '#059669', '#D97706', '#DC2626', 'rgb(var(--primary))', '#0891B2']
 
 export default function UserManagementPage() {
   const queryClient = useQueryClient()
@@ -91,7 +91,7 @@ export default function UserManagementPage() {
           </div>
           <div className="grid gap-4 xl:grid-cols-3">
             <ChartPanel title="User Growth" className="xl:col-span-2">
-              <ResponsiveContainer width="100%" height={250}><LineChart data={dashboard.data?.userGrowth}><CartesianGrid strokeDasharray="3 3" opacity={0.12} /><XAxis dataKey="label" tick={{ fontSize: 11 }} /><YAxis tick={{ fontSize: 11 }} /><Tooltip /><Line dataKey="value" stroke="#2563EB" strokeWidth={3} dot={false} /></LineChart></ResponsiveContainer>
+              <ResponsiveContainer width="100%" height={250}><LineChart data={dashboard.data?.userGrowth}><CartesianGrid strokeDasharray="3 3" opacity={0.12} /><XAxis dataKey="label" tick={{ fontSize: 11 }} /><YAxis tick={{ fontSize: 11 }} /><Tooltip /><Line dataKey="value" stroke="rgb(var(--sky))" strokeWidth={3} dot={false} /></LineChart></ResponsiveContainer>
             </ChartPanel>
             <ChartPanel title="Users by Role">
               <ResponsiveContainer width="100%" height={250}><PieChart><Pie data={dashboard.data?.usersByRole} dataKey="value" innerRadius={55} outerRadius={88}>{dashboard.data?.usersByRole.map((entry, i) => <Cell key={entry.label} fill={colors[i % colors.length]} />)}</Pie><Tooltip /></PieChart></ResponsiveContainer>
@@ -103,7 +103,7 @@ export default function UserManagementPage() {
               <ResponsiveContainer width="100%" height={220}><LineChart data={dashboard.data?.loginActivity}><XAxis dataKey="label" tick={{ fontSize: 11 }} /><YAxis tick={{ fontSize: 11 }} /><Tooltip /><Line dataKey="value" stroke="#D97706" strokeWidth={3} dot={false} /></LineChart></ResponsiveContainer>
             </ChartPanel>
             <ChartPanel title="Monthly Registrations">
-              <ResponsiveContainer width="100%" height={220}><BarChart data={dashboard.data?.monthlyRegistrations}><XAxis dataKey="label" tick={{ fontSize: 11 }} /><YAxis tick={{ fontSize: 11 }} /><Tooltip /><Bar dataKey="value" fill="#7C3AED" radius={[6, 6, 0, 0]} /></BarChart></ResponsiveContainer>
+              <ResponsiveContainer width="100%" height={220}><BarChart data={dashboard.data?.monthlyRegistrations}><XAxis dataKey="label" tick={{ fontSize: 11 }} /><YAxis tick={{ fontSize: 11 }} /><Tooltip /><Bar dataKey="value" fill="rgb(var(--primary))" radius={[6, 6, 0, 0]} /></BarChart></ResponsiveContainer>
             </ChartPanel>
           </div>
         </>

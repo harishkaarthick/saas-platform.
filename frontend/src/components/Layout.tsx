@@ -75,7 +75,7 @@ function Sidebar({ collapsed, onClose }: { collapsed: boolean; onClose?: () => v
       }`}
     >
       <div className="flex h-16 items-center gap-3 px-4">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-indigo-500 text-white shadow-lg shadow-indigo-500/25">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-primary-500 text-white shadow-lg shadow-primary-500/25">
           <Activity size={21} />
         </div>
         {!collapsed && (
@@ -93,7 +93,7 @@ function Sidebar({ collapsed, onClose }: { collapsed: boolean; onClose?: () => v
 
       <div className="mx-4 rounded-2xl border border-slate-200 bg-slate-50 p-3 dark:border-white/10 dark:bg-white/[0.04]">
         <div className="flex items-center gap-3">
-          <div className="h-8 w-8 rounded-xl bg-gradient-to-br from-indigo-500 to-emerald-400" />
+          <div className="h-8 w-8 rounded-xl bg-brand-gradient" />
           {!collapsed && (
             <div className="min-w-0">
               <p className="truncate text-xs font-semibold text-slate-900 dark:text-white">{workspaceName}</p>
@@ -117,7 +117,7 @@ function Sidebar({ collapsed, onClose }: { collapsed: boolean; onClose?: () => v
                     to={item.path}
                     className={`group relative flex items-center gap-3 rounded-2xl px-3 py-2.5 text-sm font-medium transition ${
                       active
-                        ? 'bg-indigo-500 text-white shadow-lg shadow-indigo-500/20'
+                        ? 'bg-primary-500 text-white shadow-lg shadow-primary-500/20'
                         : 'text-slate-600 hover:bg-slate-100 hover:text-slate-950 dark:text-slate-400 dark:hover:bg-white/10 dark:hover:text-white'
                     }`}
                     title={collapsed ? item.label : undefined}
@@ -158,7 +158,7 @@ export default function Layout({ children }: { children: ReactNode }) {
   }, [location.pathname])
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-slate-950 transition-colors duration-300 dark:bg-[#09090B] dark:text-white">
+    <div className="min-h-screen bg-background text-foreground transition-colors duration-300">
       <div className="fixed inset-y-0 left-0 z-30 hidden lg:block">
         <Sidebar collapsed={collapsed} />
       </div>
@@ -175,7 +175,7 @@ export default function Layout({ children }: { children: ReactNode }) {
       </AnimatePresence>
 
       <div className={`transition-all duration-300 ${collapsed ? 'lg:pl-20' : 'lg:pl-72'}`}>
-        <header className="sticky top-0 z-20 border-b border-slate-200/80 bg-[#F8FAFC]/80 backdrop-blur-xl dark:border-white/10 dark:bg-[#09090B]/80">
+        <header className="sticky top-0 z-20 border-b border-slate-200/80 bg-background/80 backdrop-blur-xl dark:border-white/10">
           <div className="flex h-16 items-center gap-3 px-4 sm:px-6 lg:px-8">
             <button aria-label="Open menu" onClick={() => setMobileOpen(true)} className="rounded-xl p-2 text-slate-500 hover:bg-slate-100 lg:hidden dark:hover:bg-white/10">
               <Menu size={20} />
