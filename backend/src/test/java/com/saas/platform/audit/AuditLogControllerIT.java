@@ -4,7 +4,7 @@ import com.saas.platform.AbstractIntegrationTest;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.web.client.TestRestTemplate;
+import org.springframework.boot.resttestclient.TestRestTemplate;
 import org.springframework.http.*;
 import org.springframework.jdbc.core.JdbcTemplate;
 
@@ -23,8 +23,8 @@ public class AuditLogControllerIT extends AbstractIntegrationTest {
 
     @Test
     void shouldListOnlyCurrentTenantAuditLogsWithFilters() {
-        String tokenA = signup("tenant-a", "owner@a.example.com");
-        signup("tenant-b", "owner@b.example.com");
+        String tokenA = testJwtFactory.workspaceToken(testDataFactory.owner("tenant-a"));
+        testDataFactory.owner("tenant-b");
         JdbcTemplate jdbc = new JdbcTemplate(dataSource);
         jdbc.update("INSERT INTO audit_logs(tenant_id, action, entity_type, ip_address) VALUES ('tenant-a','UPDATED_ORG','TENANT','10.0.0.1')");
         jdbc.update("INSERT INTO audit_logs(tenant_id, action, entity_type, ip_address) VALUES ('tenant-b','UPDATED_ORG','TENANT','10.0.0.2')");
@@ -34,12 +34,6 @@ public class AuditLogControllerIT extends AbstractIntegrationTest {
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(response.getBody()).contains("10.0.0.1").doesNotContain("10.0.0.2");
-    }
-
-    private String signup(String tenantId, String email) {
-        ResponseEntity<Map> response = restTemplate.postForEntity("/api/auth/signup",
-                Map.of("tenantId", tenantId, "tenantName", tenantId, "email", email, "password", "password123", "firstName", "Test", "lastName", "User"), Map.class);
-        return (String) response.getBody().get("token");
     }
 
     private HttpHeaders bearer(String token) {

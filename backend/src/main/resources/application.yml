@@ -17,8 +17,11 @@ spring:
       hibernate:
         dialect: org.hibernate.dialect.PostgreSQLDialect
         format_sql: true
+        jdbc:
+          time_zone: UTC
   flyway:
     enabled: true
+    url: ${SPRING_FLYWAY_URL:}
     locations: classpath:db/migration
     baseline-on-migrate: true
   data:
@@ -30,6 +33,8 @@ spring:
     port: 5672
     username: dev
     password: dev
+    publisher-confirm-type: correlated
+    publisher-returns: true
     listener:
       simple:
         acknowledge-mode: auto
@@ -59,10 +64,16 @@ spring:
           writetimeout: 10000
           starttls:
             enable: ${SMTP_STARTTLS:true}
-        debug: true
+        debug: false
 
 app:
+  auth:
+    refresh-cookie-name: NEXORA_REFRESH
+    refresh-cookie-secure: ${REFRESH_COOKIE_SECURE:false}
+    refresh-cookie-same-site: ${REFRESH_COOKIE_SAME_SITE:Lax}
   frontend-url: ${FRONTEND_URL:http://localhost:3000}
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:3000}
   company-name: ${COMPANY_NAME:Your Company, Inc.}
   company-address: ${COMPANY_ADDRESS:123 Market Street, Suite 400, San Francisco, CA 94105}
   support-email: ${SUPPORT_EMAIL:support@yourcompany.com}
@@ -73,13 +84,13 @@ app:
   terms-of-service-url: ${TERMS_OF_SERVICE_URL:https://yourcompany.com/terms}
 
 server:
-  port: 8080
+  port: ${PORT:8080}
   error:
-    include-message: always
+    include-message: never
 
 jwt:
   secret: ${JWT_SECRET:change-me-in-production-very-long-secret-key-at-least-256-bits}
-  expiration-ms: 86400000
+  expiration-ms: ${JWT_ACCESS_TOKEN_EXPIRATION_MS:900000}
 
 stripe:
   secret-key: ${STRIPE_SECRET_KEY:}
@@ -87,22 +98,16 @@ stripe:
     secret: ${STRIPE_WEBHOOK_SECRET:whsec_test}
 
 
-ai:
-  openai:
-    api-key: ${OPENAI_API_KEY:}
-  job:
-    max-retries: 3
-    dead-letter-exchange: ai.jobs.dlx
-    dead-letter-routing-key: ai.failed
-
 management:
   endpoints:
     web:
       exposure:
-        include: health,info,metrics
+        include: health
   endpoint:
     health:
-      show-details: always
+      show-details: never
+      probes:
+        enabled: true
 
 logging:
   level:

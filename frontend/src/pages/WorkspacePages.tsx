@@ -137,10 +137,12 @@ export function BillingPage() {
   const [invoiceSortDir, setInvoiceSortDir] = useState<'asc' | 'desc'>('desc')
 
   const checkoutSucceeded = new URLSearchParams(window.location.search).get('checkout') === 'success'
-  const subscription = useQuery({ queryKey: ['billing', 'subscription'], queryFn: billingApi.getSubscription, retry: false, refetchInterval: (query) => checkoutSucceeded && !query.state.data && query.state.fetchFailureCount < 40 ? 3000 : false })
-  const usage = useQuery({ queryKey: ['billing', 'usage'], queryFn: billingApi.getUsage })
+  const billingEnabled = import.meta.env.VITE_BILLING_ENABLED !== 'false'
+  const subscription = useQuery({ queryKey: ['billing', 'subscription'], queryFn: billingApi.getSubscription, enabled: billingEnabled, retry: false, refetchInterval: (query) => checkoutSucceeded && !query.state.data && query.state.fetchFailureCount < 40 ? 3000 : false })
+  const usage = useQuery({ queryKey: ['billing', 'usage'], queryFn: billingApi.getUsage, enabled: billingEnabled })
   const invoices = useQuery({
     queryKey: ['billing', 'invoices', invoicePage, invoiceStatus, invoiceSortBy, invoiceSortDir],
+    enabled: billingEnabled,
     queryFn: () => billingApi.listInvoices({
       page: invoicePage,
       size: 10,
@@ -149,7 +151,7 @@ export function BillingPage() {
       sortDir: invoiceSortDir
     })
   })
-  const paymentMethods = useQuery({ queryKey: ['billing', 'payment-methods'], queryFn: billingApi.listPaymentMethods })
+  const paymentMethods = useQuery({ queryKey: ['billing', 'payment-methods'], queryFn: billingApi.listPaymentMethods, enabled: billingEnabled })
 
   const invalidateBilling = () => queryClient.invalidateQueries({ queryKey: ['billing'] })
 
@@ -204,6 +206,10 @@ export function BillingPage() {
       window.history.replaceState({}, '', window.location.pathname)
     }
   }, [checkoutSucceeded, sub])
+
+  if (!billingEnabled) {
+    return <PageHeader eyebrow="Billing" title="Billing" description="Billing is temporarily unavailable in this demo." />
+  }
 
   return (
     <div className="space-y-6">

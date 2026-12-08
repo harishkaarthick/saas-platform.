@@ -1,7 +1,9 @@
 package com.saas.platform.account;
 
-import com.saas.platform.auth.JwtTokenProvider;
 import com.saas.platform.auth.JwtTokenProvider.JwtAuthentication;
+import com.saas.platform.auth.RefreshSessionService;
+import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
@@ -24,11 +26,11 @@ import static org.springframework.http.HttpStatus.FORBIDDEN;
 public class WorkspaceSwitcherController {
 
     private final MembershipRepository membershipRepository;
-    private final JwtTokenProvider tokenProvider;
+    private final RefreshSessionService refreshSessionService;
 
-    public WorkspaceSwitcherController(MembershipRepository membershipRepository, JwtTokenProvider tokenProvider) {
+    public WorkspaceSwitcherController(MembershipRepository membershipRepository, RefreshSessionService refreshSessionService) {
         this.membershipRepository = membershipRepository;
-        this.tokenProvider = tokenProvider;
+        this.refreshSessionService = refreshSessionService;
     }
 
     @GetMapping
@@ -42,13 +44,18 @@ public class WorkspaceSwitcherController {
 
     @PostMapping("/{tenantId}/select")
     public ResponseEntity<SelectResponse> selectWorkspace(@PathVariable String tenantId,
-                                                            @AuthenticationPrincipal JwtAuthentication principal) {
+                                                            @AuthenticationPrincipal JwtAuthentication principal,
+                                                            HttpServletRequest request) {
         Membership membership = membershipRepository.findByAccountIdAndTenantId(principal.accountId(), tenantId)
             .filter(candidate -> "ACTIVE".equals(candidate.getStatus()))
             .orElseThrow(() -> new ResponseStatusException(FORBIDDEN, "Not a member of this workspace"));
-        String token = tokenProvider.generateWorkspaceToken(membership);
-        return ResponseEntity.ok(new SelectResponse(token, membership.getUser().getId(),
-            membership.getTenant().getId(), membership.getTenant().getName(), membership.getRole().name()));
+        refreshSessionService.enforceOrigin(request);
+        RefreshSessionService.SessionTokens session = refreshSessionService.switchWorkspace(
+                refreshSessionService.readCookie(request), membership);
+        return ResponseEntity.ok()
+            .header(HttpHeaders.SET_COOKIE, refreshSessionService.cookie(session).toString())
+            .body(new SelectResponse(session.accessToken(), membership.getUser().getId(),
+                membership.getTenant().getId(), membership.getTenant().getName(), membership.getRole().name()));
     }
 
     public record WorkspaceSummary(String workspaceId, String workspaceName, String role) {

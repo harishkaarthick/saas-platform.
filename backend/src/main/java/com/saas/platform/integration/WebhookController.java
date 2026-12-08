@@ -6,6 +6,7 @@ import jakarta.validation.Valid;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 
 import java.util.List;
 import java.util.UUID;
@@ -13,6 +14,7 @@ import java.util.UUID;
 @RestController
 @RequestMapping("/api/integrations/webhooks")
 @PreAuthorize("hasAnyRole('OWNER','ADMIN')")
+@ConditionalOnProperty(prefix = "app.integrations.webhooks", name = "enabled", havingValue = "true", matchIfMissing = true)
 public class WebhookController {
     private final WebhookService service;
     public WebhookController(WebhookService service) { this.service = service; }

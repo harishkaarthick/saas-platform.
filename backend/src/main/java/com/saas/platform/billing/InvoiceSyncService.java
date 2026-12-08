@@ -1,6 +1,6 @@
 package com.saas.platform.billing;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import com.saas.platform.tenant.Tenant;
 import com.saas.platform.tenant.TenantRepository;
 import org.slf4j.Logger;

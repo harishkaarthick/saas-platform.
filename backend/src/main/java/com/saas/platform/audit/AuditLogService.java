@@ -315,7 +315,10 @@ public class AuditLogService {
     }
 
     private static String clientIp(HttpServletRequest request) {
-        return firstPresent(request.getHeader("X-Forwarded-For"), request.getHeader("X-Real-IP"), request.getRemoteAddr()).split(",")[0].trim();
+        // Forwarded headers are caller-controlled unless the immediate proxy is
+        // explicitly trusted and overwrites them. Record the TCP peer until that
+        // proxy boundary is configured; do not let a client forge audit metadata.
+        return request.getRemoteAddr();
     }
 
     private static String firstPresent(String... values) {

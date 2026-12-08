@@ -3,6 +3,12 @@ package com.saas.platform.tenant;
 import com.saas.platform.audit.Audited;
 import com.saas.platform.auth.JwtTokenProvider.JwtAuthentication;
 import com.saas.platform.account.AccountRepository;
+import com.saas.platform.account.Account;
+import com.saas.platform.account.Membership;
+import com.saas.platform.account.MembershipRepository;
+import com.saas.platform.auth.RefreshSessionService;
+import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.http.HttpHeaders;
 import com.saas.platform.tenant.InvitationService.AcceptInvitationResponse;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -15,11 +21,17 @@ import java.time.Instant;
 public class InvitationController {
     private final InvitationService invitationService;
     private final AccountRepository accountRepository;
+    private final MembershipRepository membershipRepository;
+    private final RefreshSessionService refreshSessionService;
 
     public InvitationController(InvitationService invitationService,
-                                AccountRepository accountRepository) {
+                                AccountRepository accountRepository,
+                                MembershipRepository membershipRepository,
+                                RefreshSessionService refreshSessionService) {
         this.invitationService = invitationService;
         this.accountRepository = accountRepository;
+        this.membershipRepository = membershipRepository;
+        this.refreshSessionService = refreshSessionService;
     }
 
     @GetMapping("/{token}")
@@ -39,9 +51,25 @@ public class InvitationController {
     @Audited(action = "INVITATION_ACCEPTED", category = "WORKSPACE", entityType = "OrganizationInvite")
     public ResponseEntity<AcceptInvitationResponse> accept(@PathVariable String token,
                                                            @RequestBody(required = false) AcceptRequest request,
-                                                           @AuthenticationPrincipal JwtAuthentication principal) {
+                                                           @AuthenticationPrincipal JwtAuthentication principal,
+                                                           HttpServletRequest httpRequest) {
         String password = request == null ? null : request.password();
-        return ResponseEntity.ok(invitationService.accept(token, principal, password));
+        AcceptInvitationResponse accepted = invitationService.accept(token, principal, password);
+        if (accepted.token() == null || accepted.email() == null) return ResponseEntity.ok(accepted);
+
+        refreshSessionService.enforceOrigin(httpRequest);
+
+        Account account = accountRepository.findByEmailIgnoreCase(accepted.email()).orElseThrow();
+        Membership membership = membershipRepository.findByAccountIdAndTenantId(account.getId(), accepted.workspaceId())
+                .filter(candidate -> "ACTIVE".equals(candidate.getStatus())).orElseThrow();
+        RefreshSessionService.SessionTokens session = refreshSessionService.switchWorkspace(
+                principal == null ? null : refreshSessionService.readCookie(httpRequest), membership);
+        AcceptInvitationResponse response = new AcceptInvitationResponse(accepted.success(), accepted.workspaceId(),
+                accepted.workspaceName(), accepted.role(), session.accessToken(), accepted.email(), accepted.membershipId(),
+                accepted.activeMemberCount());
+        return ResponseEntity.ok()
+                .header(HttpHeaders.SET_COOKIE, refreshSessionService.cookie(session).toString())
+                .body(response);
     }
 
     @PostMapping("/{token}/decline")

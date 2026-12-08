@@ -22,9 +22,6 @@ spring:
     template:
       retry:
         enabled: false
-  flyway:
-    enabled: false
-
 jwt:
   secret: "integration-test-secret-key-that-is-at-least-32-bytes-long"
   expiration-ms: 3600000
@@ -36,6 +33,7 @@ stripe:
 STRIPE_SECRET_KEY: "sk_test_dummy"
 
 app:
+  company-name: "Nexora Test"
   mail:
     from: "noreply@example.test"
   frontend-url: "http://localhost:3000"

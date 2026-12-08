@@ -15,7 +15,7 @@ import java.util.UUID;
 /**
  * Issues two kinds of tokens now that Account and Workspace(Tenant) are decoupled:
  *
- *  - "account-only" token: just account_id + email. Issued right after login
+ *  - "account-only" token: account_id, email, and credential version. Issued after login
  *    when the account belongs to zero or 2+ workspaces. Only usable against the
  *    workspace-switcher endpoints (GET /api/v1/workspaces,
  *    POST /api/v1/workspaces/{id}/select) - not against any tenant-scoped API,
@@ -33,9 +33,13 @@ public class JwtTokenProvider {
 
     public JwtTokenProvider(
             @Value("${jwt.secret}") String secret,
-            @Value("${jwt.expiration-ms:86400000}") long expirationMs) {
+            @Value("${jwt.expiration-ms:900000}") long expirationMs) {
         this.key = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
         this.expirationMs = expirationMs;
+    }
+
+    public long getExpirationMs() {
+        return expirationMs;
     }
 
     /** Account-only token: no workspace selected yet. */
@@ -47,6 +51,7 @@ public class JwtTokenProvider {
             .subject(account.getId().toString())
             .claim("accountId", account.getId().toString())
             .claim("email", account.getEmail())
+            .claim("credentialVersion", account.getCredentialVersion())
             .issuedAt(now)
             .expiration(expiry)
             .signWith(key)
@@ -65,6 +70,7 @@ public class JwtTokenProvider {
             .claim("userId", membership.getUser().getId().toString())
             .claim("selectedWorkspaceId", membership.getTenant().getId())
             .claim("email", account.getEmail())
+            .claim("credentialVersion", account.getCredentialVersion())
             .claim("role", membership.getRole().name())
             .issuedAt(now)
             .expiration(expiry)
@@ -89,7 +95,9 @@ public class JwtTokenProvider {
             userId == null ? null : UUID.fromString(userId),
             claims.get("selectedWorkspaceId", String.class),
             claims.get("email", String.class),
-            claims.get("role", String.class)
+            claims.get("role", String.class),
+            claims.get("credentialVersion", Integer.class) == null
+                    ? 0 : claims.get("credentialVersion", Integer.class)
         );
     }
 
@@ -108,7 +116,12 @@ public class JwtTokenProvider {
      * userId()/tenantId()/role() keep the same accessor shapes the pre-refactor
      * codebase already calls everywhere, so existing tenant-scoped code needs no change.
      */
-    public record JwtAuthentication(UUID accountId, UUID userId, String selectedWorkspaceId, String email, String role) {
+    public record JwtAuthentication(UUID accountId, UUID userId, String selectedWorkspaceId, String email, String role,
+                                    int credentialVersion) {
+        public JwtAuthentication(UUID accountId, UUID userId, String selectedWorkspaceId, String email, String role) {
+            this(accountId, userId, selectedWorkspaceId, email, role, 0);
+        }
+
         public boolean hasWorkspaceContext() {
             return selectedWorkspaceId != null && userId != null;
         }

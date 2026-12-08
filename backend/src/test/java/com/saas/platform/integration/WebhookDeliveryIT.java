@@ -20,6 +20,7 @@ class WebhookDeliveryIT extends AbstractIntegrationTest {
         EndpointRequest request = new EndpointRequest("Local sink", "http://127.0.0.1:1/hook", List.of("ticket.created"), true);
         WebhookService.Created created = webhooks.create("webhook-tenant-a", request);
         webhooks.test("webhook-tenant-a", created.id());
+        org.awaitility.Awaitility.await().atMost(java.time.Duration.ofSeconds(4)).untilAsserted(webhooks::deliverDue);
         webhooks.deliverDue();
 
         assertThat(webhooks.deliveries("webhook-tenant-a", 10)).singleElement()

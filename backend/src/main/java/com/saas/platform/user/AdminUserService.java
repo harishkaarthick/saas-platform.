@@ -381,8 +381,15 @@ public class AdminUserService {
         membershipRepository.findByUserId(user.getId()).ifPresent(membership -> {
             Account account = membership.getAccount();
             account.setPasswordHash(passwordHash);
+            account.setCredentialVersion(account.getCredentialVersion() + 1);
             account.touch();
             accountRepository.save(account);
+            membershipRepository.findByAccountId(account.getId()).forEach(accountMembership -> {
+                User shadowUser = accountMembership.getUser();
+                shadowUser.setPasswordHash(passwordHash);
+                shadowUser.touch();
+                userRepository.save(shadowUser);
+            });
         });
     }
 

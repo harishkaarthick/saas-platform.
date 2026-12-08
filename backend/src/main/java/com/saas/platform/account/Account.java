@@ -50,6 +50,9 @@ public class Account {
     @Column(name = "email_verified")
     private boolean emailVerified;
 
+    @Column(name = "credential_version", nullable = false)
+    private int credentialVersion;
+
     @Column(name = "mfa_enabled")
     private boolean mfaEnabled;
 
@@ -95,6 +98,8 @@ public class Account {
     public void setTheme(String theme) { this.theme = theme; }
     public boolean isEmailVerified() { return emailVerified; }
     public void setEmailVerified(boolean emailVerified) { this.emailVerified = emailVerified; }
+    public int getCredentialVersion() { return credentialVersion; }
+    public void setCredentialVersion(int credentialVersion) { this.credentialVersion = credentialVersion; }
     public boolean isMfaEnabled() { return mfaEnabled; }
     public void setMfaEnabled(boolean mfaEnabled) { this.mfaEnabled = mfaEnabled; }
     public String getNotificationPreferences() { return notificationPreferences; }

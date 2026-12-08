@@ -15,11 +15,11 @@ class RedisIntegrationIT extends AbstractIntegrationTest {
 
     @Test
     void supportsCacheWriteEvictionAndTtlAgainstRealRedis() {
-        redisTemplate.opsForValue().set("cache:test", "value", Duration.ofMillis(500));
+        redisTemplate.opsForValue().set("cache:test", "value", Duration.ofSeconds(2));
         assertThat(redisTemplate.opsForValue().get("cache:test")).isEqualTo("value");
         assertThat(redisTemplate.getExpire("cache:test")).isPositive();
 
-        await().atMost(Duration.ofSeconds(3)).untilAsserted(() ->
+        await().atMost(Duration.ofSeconds(5)).untilAsserted(() ->
                 assertThat(redisTemplate.opsForValue().get("cache:test")).isNull());
 
         redisTemplate.opsForValue().set("cache:evict", "value");

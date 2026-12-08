@@ -27,6 +27,7 @@ public class WorkspaceSettingsController {
     }
 
     @PutMapping
+    @org.springframework.security.access.prepost.PreAuthorize("hasAnyRole('OWNER', 'ADMIN')")
     public ResponseEntity<WorkspaceSettingsResponse> update(@Valid @RequestBody UpdateWorkspaceSettingsRequest request,
                                                             @AuthenticationPrincipal JwtAuthentication principal) {
         return ResponseEntity.ok(WorkspaceSettingsResponse.from(service.update(principal.tenantId(), request)));

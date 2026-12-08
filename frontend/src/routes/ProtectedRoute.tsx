@@ -1,11 +1,21 @@
-import { ReactNode } from 'react'
+import { ReactNode, useEffect } from 'react'
 import { Navigate, useLocation } from 'react-router-dom'
 import { useAuthStore } from '@/store/auth'
 
 export default function ProtectedRoute({ children, roles }: { children: ReactNode; roles?: string[] }) {
   const token = useAuthStore((state) => state.token)
+  const sessionInitialized = useAuthStore((state) => state.sessionInitialized)
+  const restoreSession = useAuthStore((state) => state.restoreSession)
   const selectedWorkspace = useAuthStore((state) => state.selectedWorkspace)
   const location = useLocation()
+
+  useEffect(() => {
+    if (!sessionInitialized) void restoreSession()
+  }, [restoreSession, sessionInitialized])
+
+  if (!sessionInitialized) {
+    return <div className="flex min-h-screen items-center justify-center bg-ice-blue text-deep-navy" aria-label="Restoring session">Loading your workspace…</div>
+  }
 
   if (!token) {
     return <Navigate to="/login" state={{ from: location }} replace />

@@ -3,6 +3,7 @@ import { cn } from './utils'
 
 describe('cn', () => {
   it('merges conditional class names', () => {
-    expect(cn('px-2', false && 'hidden', 'px-4')).toBe('px-4')
+    const hiddenClass: string | false = false
+    expect(cn('px-2', hiddenClass, 'px-4')).toBe('px-4')
   })
 })

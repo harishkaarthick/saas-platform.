@@ -3,17 +3,18 @@ package com.saas.platform.config;
 import jakarta.mail.internet.MimeMessage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.boot.autoconfigure.mail.MailProperties;
+import org.springframework.boot.mail.autoconfigure.MailProperties;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.env.Environment;
+import org.springframework.core.env.Profiles;
 import org.springframework.mail.MailException;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.JavaMailSenderImpl;
 import org.springframework.mail.javamail.MimeMessagePreparator;
 
-import java.io.ByteArrayOutputStream;
 import java.util.Properties;
 
 /**
@@ -47,18 +48,22 @@ import java.util.Properties;
  * surfaced as a loud failure instead of swallowed (see
  * {@code InvitationService.sendInviteEmail}). That is correct behavior in an environment that is
  * actually supposed to send mail, but it means invite creation is 500-ing purely because no SMTP
- * credentials were ever configured. Rather than weaken that "fail loudly" contract, when no
- * username is configured we swap in a {@link LoggingJavaMailSender} that logs the rendered email
- * instead of attempting a real send. As soon as {@code SMTP_USERNAME} is set (staging/prod), this
- * bean goes back to a real {@code JavaMailSenderImpl} and failures are surfaced exactly as before.
+ * credentials were ever configured. In non-production profiles, missing credentials select a
+ * {@link LoggingJavaMailSender} for local development. Production fails at startup unless both SMTP
+ * credentials are configured, preventing token-bearing email content from being written to logs.
  */
 @Configuration
 @EnableConfigurationProperties(MailProperties.class)
 public class MailConfig {
 
     @Bean
-    public JavaMailSender javaMailSender(MailProperties mailProperties) {
-        if (mailProperties.getUsername() == null || mailProperties.getUsername().isBlank()) {
+    public JavaMailSender javaMailSender(MailProperties mailProperties, Environment environment) {
+        boolean missingCredentials = mailProperties.getUsername() == null || mailProperties.getUsername().isBlank()
+                || mailProperties.getPassword() == null || mailProperties.getPassword().isBlank();
+        if (missingCredentials) {
+            if (environment.acceptsProfiles(Profiles.of("prod"))) {
+                throw new IllegalStateException("SMTP_USERNAME and SMTP_PASSWORD must be configured when the prod profile is active");
+            }
             return new LoggingJavaMailSender();
         }
 
@@ -82,10 +87,8 @@ public class MailConfig {
     }
 
     /**
-     * Drop-in {@link JavaMailSender} used only when no SMTP username is configured. Instead of
-     * attempting a real network send (which would just fail authentication), it logs the message
-     * so developers can see what would have been sent - e.g. the invite link - directly in the
-     * application logs.
+     * Drop-in {@link JavaMailSender} used only outside production when SMTP credentials are
+     * missing. It logs only recipient and subject; message bodies can contain single-use tokens.
      */
     static class LoggingJavaMailSender extends JavaMailSenderImpl {
         private static final Logger log = LoggerFactory.getLogger(LoggingJavaMailSender.class);
@@ -97,8 +100,8 @@ public class MailConfig {
 
         @Override
         public void send(SimpleMailMessage simpleMessage) throws MailException {
-            log.info("[dev mail] to={} subject={} text={}",
-                    simpleMessage.getTo(), simpleMessage.getSubject(), simpleMessage.getText());
+            log.info("[dev mail] email prepared to={} subject={}",
+                    simpleMessage.getTo(), simpleMessage.getSubject());
         }
 
         @Override
@@ -108,14 +111,7 @@ public class MailConfig {
 
         @Override
         public void send(MimeMessage mimeMessage) throws MailException {
-            try {
-                ByteArrayOutputStream out = new ByteArrayOutputStream();
-                mimeMessage.writeTo(out);
-                log.info("[dev mail] to={} subject={}\n{}",
-                        String.valueOf(mimeMessage.getAllRecipients()), mimeMessage.getSubject(), out);
-            } catch (Exception e) {
-                log.info("[dev mail] (could not render message for logging): {}", e.getMessage());
-            }
+            log.info("[dev mail] MIME email prepared; content omitted");
         }
 
         private MimeMessage createAndPrepareMimeMessage(MimeMessagePreparator preparator) throws MailException {

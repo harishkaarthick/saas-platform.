@@ -4,6 +4,7 @@ import com.saas.platform.outbox.OutboxEvent;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.crypto.Mac;
@@ -18,9 +19,11 @@ import java.security.MessageDigest;
 import java.security.SecureRandom;
 import java.time.Duration;
 import java.time.Instant;
+import java.sql.Timestamp;
 import java.util.*;
 
 @Service
+@ConditionalOnProperty(prefix = "app.integrations.webhooks", name = "enabled", havingValue = "true", matchIfMissing = true)
 public class WebhookService {
     private final JdbcTemplate jdbc;
     private final HttpClient client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
@@ -122,7 +125,7 @@ public class WebhookService {
         String nextStatus = error == null ? "DELIVERED" : count >= 10 ? "DEAD" : "RETRY";
         Instant retryAt = error == null || count >= 10 ? null : Instant.now().plusSeconds(Math.min(3600, 15L * (1L << Math.min(count - 1, 8))));
         jdbc.update("UPDATE webhook_deliveries SET status=?,status_code=?,response_time_ms=?,attempt_count=?,attempted_at=NOW(),next_retry_at=?,last_error=? WHERE id=?",
-                nextStatus, statusCode, responseMs, count, retryAt, error, item.id());
+                nextStatus, statusCode, responseMs, count, retryAt == null ? null : Timestamp.from(retryAt), error, item.id());
         if ("DEAD".equals(nextStatus)) {
             jdbc.update("INSERT INTO outbox_dead_letter(tenant_id,original_id,aggregate_type,event_type,payload,error_message,retry_count,failed_at) " +
                     "VALUES(?,?,'WEBHOOK',?,?::jsonb,?, ?,NOW())", item.tenantId(), item.id(), item.eventType(), item.payload(), error, count);

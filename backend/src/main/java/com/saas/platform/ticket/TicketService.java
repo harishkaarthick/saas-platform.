@@ -1,6 +1,6 @@
 package com.saas.platform.ticket;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.saas.platform.outbox.OutboxEvent;
 import com.saas.platform.outbox.OutboxRepository;
 import com.saas.platform.attachment.Attachment;

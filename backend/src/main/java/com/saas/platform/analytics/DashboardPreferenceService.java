@@ -1,6 +1,6 @@
 package com.saas.platform.analytics;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.saas.platform.analytics.DashboardPreferenceDtos.DashboardLayoutResponse;
 import com.saas.platform.analytics.DashboardPreferenceDtos.WidgetLayoutItem;
 import org.springframework.stereotype.Service;

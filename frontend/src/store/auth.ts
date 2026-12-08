@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import axios from 'axios'
+import { api } from '@/lib/api'
 
 export type WorkspaceMembership = {
   workspaceId: string
@@ -35,14 +35,19 @@ type AuthState = {
   selectedWorkspace: WorkspaceMembership | null
   memberships: WorkspaceMembership[]
   needsWorkspaceSelection: boolean
+  sessionInitialized: boolean
   setSessionFromAuthResponse: (response: AuthResponse) => boolean
   setWorkspaceSelection: (response: AuthResponse) => void
   setMemberships: (memberships: WorkspaceMembership[]) => void
   logout: () => void
+  clearSession: () => void
   refreshToken: () => Promise<void>
+  restoreSession: () => Promise<void>
 }
 
 const STORAGE_KEY = 'authSession'
+let refreshInFlight: Promise<void> | null = null
+let restoreInFlight: Promise<void> | null = null
 
 function isTokenExpired(token: string | null): boolean {
   if (!token) return true
@@ -110,6 +115,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   selectedWorkspace: initial?.selectedWorkspace ?? null,
   memberships: initial?.memberships ?? [],
   needsWorkspaceSelection: false,
+  sessionInitialized: Boolean(initial || validFallbackToken),
   setSessionFromAuthResponse: (response) => {
     const memberships = response.workspaces ?? []
     if (response.needsWorkspaceSelection) {
@@ -122,7 +128,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         memberships
       }
       persist(session)
-      set({ ...session, needsWorkspaceSelection: true })
+      set({ ...session, needsWorkspaceSelection: true, sessionInitialized: true })
       return true
     }
 
@@ -136,7 +142,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       memberships: selectedWorkspace ? [selectedWorkspace] : memberships
     }
     persist(session)
-    set({ ...session, needsWorkspaceSelection: false })
+    set({ ...session, needsWorkspaceSelection: false, sessionInitialized: true })
     return false
   },
   setWorkspaceSelection: (response) => {
@@ -150,7 +156,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       memberships: get().memberships
     }
     persist(session)
-    set({ ...session, needsWorkspaceSelection: false })
+    set({ ...session, needsWorkspaceSelection: false, sessionInitialized: true })
   },
   setMemberships: (memberships) => {
     const current = readSession()
@@ -160,21 +166,43 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     set({ memberships })
   },
   logout: () => {
+    void api.post('/auth/logout', {}).catch(() => undefined)
     clearStoredSession()
     set({ token: null, accountId: null, userEmail: null, role: null, selectedWorkspace: null, memberships: [], needsWorkspaceSelection: false })
   },
+  clearSession: () => {
+    clearStoredSession()
+    set({ token: null, accountId: null, userEmail: null, role: null, selectedWorkspace: null, memberships: [], needsWorkspaceSelection: false, sessionInitialized: true })
+  },
   refreshToken: async () => {
-    const token = get().token
-    if (!token) return
-    try {
-      const response = await axios.post<AuthResponse>(
-        `${import.meta.env.VITE_API_URL || 'http://localhost:8080/api'}/auth/refresh`,
-        {},
-        { headers: { Authorization: `Bearer ${token}` } }
-      )
-      get().setSessionFromAuthResponse(response.data)
-    } catch {
-      get().logout()
-    }
+    if (refreshInFlight) return refreshInFlight
+    refreshInFlight = (async () => {
+      try {
+        const response = await api.post<AuthResponse>('/auth/refresh', {})
+        get().setSessionFromAuthResponse(response.data)
+      } catch {
+        get().clearSession()
+      }
+    })().finally(() => {
+      refreshInFlight = null
+    })
+    return refreshInFlight
+  },
+  restoreSession: async () => {
+    if (get().sessionInitialized) return
+    if (restoreInFlight) return restoreInFlight
+    restoreInFlight = (async () => {
+      try {
+        const response = await api.post<AuthResponse>('/auth/refresh', {})
+        get().setSessionFromAuthResponse(response.data)
+      } catch {
+        get().clearSession()
+      } finally {
+        set({ sessionInitialized: true })
+      }
+    })().finally(() => {
+      restoreInFlight = null
+    })
+    return restoreInFlight
   }
 }))

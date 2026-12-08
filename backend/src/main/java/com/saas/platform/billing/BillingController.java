@@ -35,6 +35,7 @@ import java.util.Map;
 public class BillingController {
     private static final Logger log = LoggerFactory.getLogger(BillingController.class);
 
+    private final boolean billingEnabled;
     private final String stripeSecretKey;
     private final TenantRepository tenantRepository;
     private final SubscriptionRepository subscriptionRepository;
@@ -45,7 +46,8 @@ public class BillingController {
     private final UsageCalculationService usageCalculationService;
     private final BillingNotificationService billingNotificationService;
 
-    public BillingController(@Value("${STRIPE_SECRET_KEY:}") String stripeSecretKey,
+    public BillingController(@Value("${APP_BILLING_ENABLED:true}") boolean billingEnabled,
+                              @Value("${STRIPE_SECRET_KEY:}") String stripeSecretKey,
                               TenantRepository tenantRepository,
                               SubscriptionRepository subscriptionRepository,
                               InvoiceRepository invoiceRepository,
@@ -54,6 +56,7 @@ public class BillingController {
                               SubscriptionLifecycleService lifecycleService,
                               UsageCalculationService usageCalculationService,
                               BillingNotificationService billingNotificationService) {
+        this.billingEnabled = billingEnabled;
         this.stripeSecretKey = stripeSecretKey;
         this.tenantRepository = tenantRepository;
         this.subscriptionRepository = subscriptionRepository;
@@ -71,6 +74,7 @@ public class BillingController {
     public ResponseEntity<CheckoutSessionResponse> createCheckoutSession(@Valid @RequestBody CheckoutSessionRequest request,
                                                                           @AuthenticationPrincipal JwtAuthentication principal) throws Exception {
         authorizationService.requireOwner(principal);
+        ensureBillingEnabled();
         Stripe.apiKey = requireStripeSecretKey();
         SessionCreateParams params = SessionCreateParams.builder()
             .setMode(SessionCreateParams.Mode.SUBSCRIPTION)
@@ -90,6 +94,7 @@ public class BillingController {
     public ResponseEntity<PortalSessionResponse> createPortalSession(@Valid @RequestBody PortalSessionRequest request,
                                                                       @AuthenticationPrincipal JwtAuthentication principal) throws Exception {
         authorizationService.requireOwner(principal);
+        ensureBillingEnabled();
         Stripe.apiKey = requireStripeSecretKey();
         String tenantId = TenantContext.getCurrentTenant();
         Tenant tenant = tenantRepository.findById(tenantId)
@@ -121,6 +126,7 @@ public class BillingController {
     @GetMapping("/subscription")
     public ResponseEntity<SubscriptionResponse> getSubscription(@AuthenticationPrincipal JwtAuthentication principal) {
         authorizationService.requireOwner(principal);
+        ensureBillingEnabled();
         Subscription sub = subscriptionRepository.findByTenantId(principal.tenantId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No subscription for this workspace"));
         return ResponseEntity.ok(SubscriptionResponse.from(sub));
@@ -132,6 +138,7 @@ public class BillingController {
     public ResponseEntity<SubscriptionResponse> cancelSubscription(@RequestBody(required = false) CancelRequest request,
                                                                      @AuthenticationPrincipal JwtAuthentication principal) throws Exception {
         authorizationService.requireOwner(principal);
+        ensureBillingEnabled();
         boolean immediate = request != null && request.immediate();
         Subscription sub = subscriptionRepository.findWithLockByTenantId(principal.tenantId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No subscription for this workspace"));
@@ -163,6 +170,7 @@ public class BillingController {
     @Transactional
     public ResponseEntity<SubscriptionResponse> resumeSubscription(@AuthenticationPrincipal JwtAuthentication principal) throws Exception {
         authorizationService.requireOwner(principal);
+        ensureBillingEnabled();
         Subscription sub = subscriptionRepository.findWithLockByTenantId(principal.tenantId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No subscription for this workspace"));
         if (sub.getStatus() == SubscriptionStatus.EXPIRED || sub.getStatus() == SubscriptionStatus.CANCELED) {
@@ -184,6 +192,7 @@ public class BillingController {
     public ResponseEntity<SubscriptionResponse> changePlan(@Valid @RequestBody ChangePlanRequest request,
                                                              @AuthenticationPrincipal JwtAuthentication principal) throws Exception {
         authorizationService.requireOwner(principal);
+        ensureBillingEnabled();
         Subscription sub = subscriptionRepository.findWithLockByTenantId(principal.tenantId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No subscription for this workspace"));
         if (sub.getStripeSubscriptionId() == null) {
@@ -216,6 +225,7 @@ public class BillingController {
     @GetMapping("/usage")
     public ResponseEntity<Map<String, Long>> getUsage(@AuthenticationPrincipal JwtAuthentication principal) {
         authorizationService.requireOwner(principal);
+        ensureBillingEnabled();
         return ResponseEntity.ok(usageCalculationService.recalculate(principal.tenantId()));
     }
 
@@ -229,6 +239,7 @@ public class BillingController {
                                                                 @RequestParam(defaultValue = "createdAt") String sortBy,
                                                                 @RequestParam(defaultValue = "desc") String sortDir) {
         authorizationService.requireOwner(principal);
+        ensureBillingEnabled();
         String safeSort = switch (sortBy) {
             case "invoiceNumber", "amountDue", "tax", "currency", "status", "dueDate", "paidAt", "createdAt" -> sortBy;
             default -> "createdAt";
@@ -245,6 +256,7 @@ public class BillingController {
     public ResponseEntity<InvoiceResponse> getInvoice(@PathVariable("id") java.util.UUID id,
                                                         @AuthenticationPrincipal JwtAuthentication principal) {
         authorizationService.requireOwner(principal);
+        ensureBillingEnabled();
         Invoice invoice = invoiceRepository.findById(id)
                 .filter(i -> i.getTenant().getId().equals(principal.tenantId()))
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Invoice not found"));
@@ -256,6 +268,7 @@ public class BillingController {
     @GetMapping("/payment-methods")
     public ResponseEntity<List<PaymentMethodResponse>> listPaymentMethods(@AuthenticationPrincipal JwtAuthentication principal) {
         authorizationService.requireOwner(principal);
+        ensureBillingEnabled();
         return ResponseEntity.ok(paymentMethodRepository
                 .findByTenantIdAndRemovedAtIsNullOrderByIsDefaultDescCreatedAtDesc(principal.tenantId())
                 .stream().map(PaymentMethodResponse::from).toList());
@@ -266,6 +279,7 @@ public class BillingController {
     public ResponseEntity<Void> removePaymentMethod(@PathVariable("id") java.util.UUID id,
                                                        @AuthenticationPrincipal JwtAuthentication principal) throws Exception {
         authorizationService.requireOwner(principal);
+        ensureBillingEnabled();
         PaymentMethodRecord record = paymentMethodRepository.findById(id)
                 .filter(pm -> pm.getTenant().getId().equals(principal.tenantId()))
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Payment method not found"));
@@ -281,6 +295,7 @@ public class BillingController {
     public ResponseEntity<Void> setDefaultPaymentMethod(@PathVariable("id") java.util.UUID id,
                                                           @AuthenticationPrincipal JwtAuthentication principal) throws Exception {
         authorizationService.requireOwner(principal);
+        ensureBillingEnabled();
         PaymentMethodRecord record = paymentMethodRepository.findById(id)
                 .filter(pm -> pm.getTenant().getId().equals(principal.tenantId()))
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Payment method not found"));
@@ -307,6 +322,13 @@ public class BillingController {
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Stripe is not configured");
         }
         return stripeSecretKey;
+    }
+
+    private void ensureBillingEnabled() {
+        if (!billingEnabled) {
+            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
+                    "Billing is temporarily unavailable in this demo");
+        }
     }
 
     // ---- DTOs ----------------------------------------------------------------------------------

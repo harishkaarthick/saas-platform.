@@ -2,10 +2,12 @@ package com.saas.platform.config;
 
 
 import java.util.List;
+import java.util.Arrays;
 
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+import org.springframework.boot.security.autoconfigure.actuate.web.servlet.EndpointRequest;
 import org.springframework.security.config.Customizer;
 import com.saas.platform.apikey.ApiKeyAuthenticationFilter;
 import com.saas.platform.auth.JwtAuthenticationFilter;
@@ -16,6 +18,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -32,13 +35,16 @@ public class SecurityConfig {
     private final ApiKeyAuthenticationFilter apiKeyFilter;
     private final JwtAuthenticationFilter jwtFilter;
     private final EntityManager entityManager;
+    private final String allowedOrigins;
 
     public SecurityConfig(ApiKeyAuthenticationFilter apiKeyFilter,
                          JwtAuthenticationFilter jwtFilter,
-                         EntityManager entityManager) {
+                         EntityManager entityManager,
+                         @Value("${app.cors.allowed-origins:http://localhost:5173,http://localhost:3000}") String allowedOrigins) {
         this.apiKeyFilter = apiKeyFilter;
         this.jwtFilter = jwtFilter;
         this.entityManager = entityManager;
+        this.allowedOrigins = allowedOrigins;
     }
 
     @Bean
@@ -47,13 +53,14 @@ public class SecurityConfig {
     }
 
 @Bean
-public CorsConfigurationSource corsConfigurationSource() {
+    public CorsConfigurationSource corsConfigurationSource() {
 
     CorsConfiguration configuration = new CorsConfiguration();
 
-    configuration.setAllowedOrigins(List.of(
-            "http://localhost:3000"
-    ));
+    configuration.setAllowedOrigins(Arrays.stream(allowedOrigins.split(","))
+            .map(String::trim)
+            .filter(origin -> !origin.isEmpty())
+            .toList());
 
     configuration.setAllowedMethods(List.of(
             "GET",
@@ -94,6 +101,19 @@ public CorsConfigurationSource corsConfigurationSource() {
         };
     }
 
+    /** Expose only the minimal health response to the platform health checker. */
+    @Bean
+    @Order(0)
+    public SecurityFilterChain actuatorSecurityFilterChain(HttpSecurity http) throws Exception {
+        return http
+            .securityMatcher(EndpointRequest.toAnyEndpoint())
+            .csrf(csrf -> csrf.disable())
+            .authorizeHttpRequests(auth -> auth
+                .requestMatchers(EndpointRequest.to("health")).permitAll()
+                .anyRequest().denyAll())
+            .build();
+    }
+
     @Bean
     @Order(1)
     public SecurityFilterChain publicApiSecurityFilterChain(HttpSecurity http) throws Exception {
@@ -126,6 +146,9 @@ public CorsConfigurationSource corsConfigurationSource() {
             .exceptionHandling(ex -> ex.authenticationEntryPoint(authenticationEntryPoint()))
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/api/auth/**").permitAll()
+                // Stripe authenticates webhook requests with its request signature,
+                // so a customer JWT must not be required here.
+                .requestMatchers(HttpMethod.POST, "/api/webhooks/stripe").permitAll()
                 .requestMatchers("/api/admin/**").hasAnyRole("SUPER_ADMIN", "SECURITY_ADMIN", "OWNER", "ADMIN")
                 .anyRequest().authenticated())
             .build();

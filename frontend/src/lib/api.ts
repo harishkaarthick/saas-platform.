@@ -2,7 +2,9 @@ import axios from 'axios'
 import { useAuthStore } from '@/store/auth'
 
 export const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:8080/api',
+  // Same-origin proxy works on hosted static sites; local dev uses the Vite proxy.
+  baseURL: import.meta.env.VITE_API_URL || '/api',
+  withCredentials: true,
   headers: {
     'Content-Type': 'application/json'
   }
@@ -27,6 +29,7 @@ api.interceptors.response.use(
     if (status === 401 && originalRequest && !originalRequest._retry && !originalRequest.url?.includes('/auth/') && !isPublicInvitationAccept) {
       originalRequest._retry = true
       await useAuthStore.getState().refreshToken()
+      if (!useAuthStore.getState().token) return Promise.reject(error)
       originalRequest.headers.Authorization = `Bearer ${useAuthStore.getState().token}`
       return api(originalRequest)
     }
@@ -615,7 +618,6 @@ export function openAnalyticsStream(
       const decoder = new TextDecoder()
       let buffer = ''
 
-      // eslint-disable-next-line no-constant-condition
       while (true) {
         const { value, done } = await reader.read()
         if (done) break
@@ -636,7 +638,7 @@ export function openAnalyticsStream(
         }
       }
       handlers.onClose?.()
-    } catch (error) {
+    } catch {
       if (!controller.signal.aborted) handlers.onClose?.()
     }
   })()

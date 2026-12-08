@@ -6,7 +6,6 @@ import com.saas.platform.account.AccountRepository;
 import com.saas.platform.account.Membership;
 import com.saas.platform.account.MembershipRepository;
 import com.saas.platform.auth.AuthController;
-import com.saas.platform.auth.JwtTokenProvider;
 import com.saas.platform.auth.JwtTokenProvider.JwtAuthentication;
 import com.saas.platform.user.User;
 import com.saas.platform.user.UserRepository;
@@ -56,7 +55,6 @@ public class InvitationService {
     private final MembershipRepository membershipRepository;
     private final PasswordEncoder passwordEncoder;
     private final JavaMailSender mailSender;
-    private final JwtTokenProvider tokenProvider;
     private final String frontendUrl;
     private final String companyName;
     private final String companyAddress;
@@ -74,7 +72,6 @@ public class InvitationService {
                              MembershipRepository membershipRepository,
                              PasswordEncoder passwordEncoder,
                              JavaMailSender mailSender,
-                             JwtTokenProvider tokenProvider,
                              @Value("${app.frontend-url:http://localhost:3000}") String frontendUrl,
                              @Value("${app.company-name:Your Company, Inc.}") String companyName,
                              @Value("${app.company-address:}") String companyAddress,
@@ -90,7 +87,6 @@ public class InvitationService {
         this.membershipRepository = membershipRepository;
         this.passwordEncoder = passwordEncoder;
         this.mailSender = mailSender;
-        this.tokenProvider = tokenProvider;
         this.frontendUrl = frontendUrl;
         this.companyName = companyName;
         this.companyAddress = companyAddress;
@@ -150,6 +146,19 @@ public class InvitationService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Invitation not found"));
         assertUsable(invite);
         return invite;
+    }
+
+    /** A delivered, unexpired invitation token proves access to its recipient mailbox. */
+    @Transactional
+    public String verifyEmailForInvitation(String token) {
+        OrganizationInvite invite = inviteRepository.findWithLockByHashedToken(hashToken(token))
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Invitation not found"));
+        assertUsable(invite);
+        Account account = accountRepository.findByEmailIgnoreCase(invite.getEmail())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Account not found"));
+        account.setEmailVerified(true);
+        accountRepository.save(account);
+        return account.getEmail();
     }
 
     /**
@@ -300,30 +309,9 @@ public class InvitationService {
 
     String url = inviteUrl(rawToken);
 
-    log.info("Invitation token generated inviteId={} email={}",
-            invite.getId(), invite.getEmail());
-
-    log.info("Frontend URL : {}", frontendUrl);
-    log.info("Invite URL   : {}", url);
-    log.info("Support Email: {}", supportEmail);
-    log.info("Company Name : {}", companyName);
-    log.info("Mail From    : {}", mailFrom);
-
     String text = renderInvitationText(invite, inviter, url);
     boolean sendHtml = "html".equalsIgnoreCase(invitationEmailMode);
     String html = sendHtml ? renderInvitationHtml(invite, inviter, url) : "";
-
-    log.info("Invitation email prepared inviteId={} email={}",
-            invite.getId(), invite.getEmail());
-
-    log.info("Text Length: {}", text.length());
-    log.info("Email Mode: {}", sendHtml ? "html" : "text");
-    if (sendHtml) {
-        log.info("HTML Length: {}", html.length());
-    }
-    log.info("============= GENERATED EMAIL =============");
-    log.info(text);
-    log.info("==========================================");
 
     try {
         MimeMessage mimeMessage = mailSender.createMimeMessage();
@@ -354,19 +342,15 @@ public class InvitationService {
             helper.setText(text, false);
         }
 
-        log.info("Sending {} invitation email...", sendHtml ? "HTML" : "text");
-
         mailSender.send(mimeMessage);
-
-        log.info("{} invitation email sent successfully inviteId={} email={}.", sendHtml ? "HTML" : "Text", invite.getId(), invite.getEmail());
+        log.info("Invitation email sent inviteId={} tenantId={}", invite.getId(), invite.getTenant().getId());
     } catch (MailException |
              jakarta.mail.MessagingException |
              UnsupportedEncodingException ex) {
 
-        log.error("Invitation email failed inviteId={} email={} reason={}",
+        log.error("Invitation email failed inviteId={} tenantId={}",
                 invite.getId(),
-                invite.getEmail(),
-                ex.getMessage(),
+                invite.getTenant().getId(),
                 ex);
 
         throw new EmailDeliveryException(
@@ -546,7 +530,7 @@ public class InvitationService {
 
     private AcceptInvitationResponse responseFor(OrganizationInvite invite, Membership membership) {
         return new AcceptInvitationResponse(true, invite.getTenant().getId(), invite.getTenant().getName(),
-                invite.getRole(), tokenProvider.generateWorkspaceToken(membership), membership.getAccount().getEmail(),
+                invite.getRole(), null, membership.getAccount().getEmail(),
                 membership.getId(), membershipRepository.countByTenantIdAndStatus(invite.getTenant().getId(), "ACTIVE"));
     }
 

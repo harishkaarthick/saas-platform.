@@ -4,7 +4,7 @@ import com.saas.platform.AbstractIntegrationTest;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.web.client.TestRestTemplate;
+import org.springframework.boot.resttestclient.TestRestTemplate;
 import org.springframework.http.*;
 import org.springframework.jdbc.core.JdbcTemplate;
 
@@ -54,7 +54,7 @@ public class OrganizationControllerIT extends AbstractIntegrationTest {
         ResponseEntity<String> wrongName = restTemplate.exchange("/api/v1/organization", HttpMethod.DELETE,
                 new HttpEntity<>(Map.of("confirmationName", "wrong"), bearer(token)), String.class);
         ResponseEntity<String> deactivated = restTemplate.exchange("/api/v1/organization", HttpMethod.DELETE,
-                new HttpEntity<>(Map.of("confirmationName", "tenant-danger"), bearer(token)), String.class);
+                new HttpEntity<>(Map.of("confirmationName", "Workspace tenant-danger"), bearer(token)), String.class);
         long auditCount = new JdbcTemplate(dataSource).queryForObject(
                 "SELECT count(*) FROM audit_logs WHERE tenant_id='tenant-danger' AND action='WORKSPACE_DEACTIVATED'", Long.class);
 
@@ -64,8 +64,12 @@ public class OrganizationControllerIT extends AbstractIntegrationTest {
     }
 
     private String signup(String tenantId, String email) {
-        return (String) restTemplate.postForEntity("/api/auth/signup",
-                Map.of("tenantId", tenantId, "tenantName", tenantId, "email", email, "password", "password123", "firstName", "Test", "lastName", "User"), Map.class).getBody().get("token");
+        return testJwtFactoryToken(tenantId, email);
+    }
+
+    private String testJwtFactoryToken(String tenantId, String email) {
+        var membership = testDataFactory.membership(tenantId, email, com.saas.platform.user.UserRole.OWNER);
+        return testJwtFactory.workspaceToken(membership);
     }
 
     private HttpHeaders bearer(String token) {

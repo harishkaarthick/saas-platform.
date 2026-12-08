@@ -1,6 +1,6 @@
 package com.saas.platform.audit;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.saas.platform.audit.AuditLogService.AuditActor;
 import com.saas.platform.audit.AuditLogService.AuditEvent;
 import com.saas.platform.audit.AuditLogService.AuditRequestInfo;
@@ -55,6 +55,11 @@ public class AuditLogAspect {
         JwtAuthentication principal = principal();
         AuditActor actor = auditLogService.actorFrom(principal);
         AuditRequestInfo request = AuditLogService.requestInfo(currentRequest());
+        // Invitation URLs carry the token in the path, so do not store it
+        String endpoint = request.endpoint();
+        if ("OrganizationInvite".equals(audited.entityType())) {
+            endpoint = null;
+        }
         auditLogService.record(new AuditEvent(
             TenantContext.getCurrentTenant(),
             actor.actorId(),
@@ -64,9 +69,9 @@ public class AuditLogAspect {
             audited.action().isBlank() ? joinPoint.getSignature().getName() : audited.action(),
             audited.category(),
             audited.entityType().isBlank() ? joinPoint.getTarget().getClass().getSimpleName() : audited.entityType(),
-            audited.entityId().isBlank() ? firstArgument(joinPoint) : audited.entityId(),
+            audited.entityId().isBlank() ? resolveEntityId(joinPoint, result) : audited.entityId(),
             audited.entityName().isBlank() ? null : audited.entityName(),
-            request.endpoint(),
+            endpoint,
             request.httpMethod(),
             request.requestId(),
             request.ipAddress(),
@@ -74,11 +79,11 @@ public class AuditLogAspect {
             request.browser(),
             request.operatingSystem(),
             request.deviceType(),
-            null,
-            toJson(result),
-            toJson(joinPoint.getArgs()),
+            null, // oldValue
+            null, // newValue: response bodies may contain secrets
+            null, // metadata: request arguments may contain secrets
             failure == null ? "SUCCESS" : "FAILED",
-            failure == null ? null : failure.getMessage(),
+            failure == null ? null : failure.getClass().getSimpleName(),
             elapsedMs
         ));
     }
@@ -94,17 +99,14 @@ public class AuditLogAspect {
         return attrs == null ? null : attrs.getRequest();
     }
 
-    private String firstArgument(ProceedingJoinPoint joinPoint) {
-        Object[] args = joinPoint.getArgs();
-        return args.length == 0 || args[0] == null ? null : args[0].toString();
-    }
-
-    private String toJson(Object value) {
-        if (value == null) return null;
-        try {
-            return objectMapper.writeValueAsString(value);
-        } catch (Exception e) {
-            return "{\"serialization\":\"unavailable\"}";
+    private String resolveEntityId(ProceedingJoinPoint joinPoint, Object result) {
+        for (Object arg : joinPoint.getArgs()) {
+            if (arg instanceof java.util.UUID) return arg.toString();
         }
+        Object body = result instanceof org.springframework.http.ResponseEntity<?> response
+                ? response.getBody() : result;
+        if (body == null) return null;
+        var id = objectMapper.valueToTree(body).get("id");
+        return id == null || id.isNull() ? null : id.asString();
     }
 }

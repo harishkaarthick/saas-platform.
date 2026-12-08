@@ -50,6 +50,7 @@ public class OrganizationController {
     }
 
     @PatchMapping
+    @org.springframework.security.access.prepost.PreAuthorize("hasAnyRole('OWNER', 'ADMIN')")
     public ResponseEntity<OrganizationResponse> update(@Valid @RequestBody UpdateOrganizationRequest request,
                                                        @AuthenticationPrincipal JwtAuthentication principal) {
         return tenantRepository.findById(principal.tenantId()).map(tenant -> {

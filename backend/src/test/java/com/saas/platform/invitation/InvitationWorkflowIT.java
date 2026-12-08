@@ -56,8 +56,43 @@ class InvitationWorkflowIT extends AbstractIntegrationTest {
                 .andReturn().getResponse().getContentAsString();
         String declineToken = objectMapper.readTree(declineBody).path("invitationUrl").asText().replace("/accept-invite?token=", "");
 
-        mockMvc.perform(post("/api/v1/invitations/" + declineToken + "/decline"))
+        mockMvc.perform(bearer(post("/api/v1/invitations/" + declineToken + "/decline"), ownerToken))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("DECLINED"));
+    }
+
+    @Test
+    void emailVerificationRequiresTheInvitationTokenAndVerifiesOnlyItsRecipient() throws Exception {
+        Membership owner = testDataFactory.owner("verify-invite-workspace");
+        String ownerToken = testJwtFactory.workspaceToken(owner);
+        String email = "new-invitee@example.test";
+
+        String inviteBody = mockMvc.perform(bearer(jsonRequest(post("/api/v1/organization/invites")), ownerToken)
+                        .content(json(objectMapper, Map.of("email", email, "role", "USER"))))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        String token = objectMapper.readTree(inviteBody).path("invitationUrl").asText()
+                .replace("/accept-invite?token=", "");
+
+        mockMvc.perform(jsonRequest(post("/api/v1/invitations/" + token + "/accept"))
+                        .content(json(objectMapper, Map.of("password", "InvitePassword123!"))))
+                .andExpect(status().isAccepted());
+
+        assertThat(jdbcTemplate.queryForObject(
+                "select email_verified from accounts where email = ?", Boolean.class, email)).isFalse();
+
+        mockMvc.perform(jsonRequest(post("/api/auth/verify-email"))
+                        .content(json(objectMapper, Map.of("token", token))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.email").value(email))
+                .andExpect(jsonPath("$.emailVerified").value(true));
+
+        assertThat(jdbcTemplate.queryForObject(
+                "select email_verified from accounts where email = ?", Boolean.class, email)).isTrue();
+
+        mockMvc.perform(post("/api/v1/invitations/" + token + "/accept"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.email").value(email));
     }
 }

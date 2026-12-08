@@ -1,0 +1,22 @@
+# Local secrets and environment files
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+
+# Build output and installed dependencies
+**/node_modules/
+**/target/
+frontend/dist/
+.maven-cache/
+
+# Local tooling and logs
+.idea/
+.vscode/
+*.log
+*.iml
+.DS_Store
+
+.env.staging.local

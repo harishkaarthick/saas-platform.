@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  frontend:
+    name: Frontend build and checks
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+
+      - name: Validate deployment configuration
+        run: |
+          node -e "const fs=require('fs'),yaml=require('js-yaml'); const config=yaml.load(fs.readFileSync('../render.yaml','utf8')); const services=config.services||[]; if(!services.some(s=>s.name==='nexora-free-demo-backend' && s.runtime==='docker') || !services.some(s=>s.name==='nexora-free-demo-frontend' && s.runtime==='static') || !services.some(s=>s.name==='nexora-free-demo-redis' && s.type==='keyvalue')) process.exit(1)"
+          docker compose -f ../docker-compose.yml config --quiet
+
+      - run: npm run build
+      - run: npm test -- --run
+      - run: npm run lint
+
+
+  backend:
+    name: Backend tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - run: mvn --batch-mode --no-transfer-progress test
+      - name: Build backend container image
+        run: docker build --tag nexora-backend:ci .

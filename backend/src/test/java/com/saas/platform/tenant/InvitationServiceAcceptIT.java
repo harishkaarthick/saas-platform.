@@ -6,7 +6,7 @@ import com.saas.platform.tenant.InvitationService.AcceptInvitationResponse;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.web.client.TestRestTemplate;
+import org.springframework.boot.resttestclient.TestRestTemplate;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
@@ -123,7 +123,7 @@ public class InvitationServiceAcceptIT extends AbstractIntegrationTest {
         jdbc.update("""
                 INSERT INTO organization_invites (id, tenant_id, email, role, hashed_token, status, expires_at)
                 VALUES (?, ?, ?, ?, ?, ?, ?)
-                """, UUID.randomUUID(), tenantId, email, role, hash(token), status, expiresAt);
+                """, UUID.randomUUID(), tenantId, email, role, hash(token), status, java.sql.Timestamp.from(expiresAt));
         return token;
     }
 

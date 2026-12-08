@@ -4,7 +4,7 @@ import com.saas.platform.AbstractIntegrationTest;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.web.client.TestRestTemplate;
+import org.springframework.boot.resttestclient.TestRestTemplate;
 import org.springframework.http.*;
 import org.springframework.jdbc.core.JdbcTemplate;
 
@@ -39,8 +39,21 @@ public class TenantIsolationFilterIT extends AbstractIntegrationTest {
             "password", "password123", "firstName", "Test", "lastName", "User");
         ResponseEntity<Map> response = restTemplate.postForEntity(
             "/api/auth/signup", request, Map.class);
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
-        return (String) response.getBody().get("token");
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.ACCEPTED);
+        String verificationToken = mailToken();
+        restTemplate.postForEntity("/api/auth/verify-email", Map.of("token", verificationToken), Map.class);
+        ResponseEntity<Map> login = restTemplate.postForEntity("/api/auth/login",
+                Map.of("email", email, "password", "password123"), Map.class);
+        assertThat(login.getStatusCode()).isEqualTo(HttpStatus.OK);
+        return (String) login.getBody().get("token");
+    }
+
+    private String mailToken() {
+        org.mockito.ArgumentCaptor<org.springframework.mail.SimpleMailMessage> message =
+                org.mockito.ArgumentCaptor.forClass(org.springframework.mail.SimpleMailMessage.class);
+        org.mockito.Mockito.verify(mailSender, org.mockito.Mockito.atLeastOnce()).send(message.capture());
+        String text = message.getValue().getText();
+        return text.substring(text.indexOf("#token=") + "#token=".length()).split("\\s")[0];
     }
 
     private HttpHeaders bearer(String token) {

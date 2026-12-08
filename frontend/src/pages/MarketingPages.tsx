@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion'
-import { ArrowRight, Bot, Check, ChevronDown, Globe2, Lock, Mail, Rocket, Shield, Sparkles, Star, Zap } from 'lucide-react'
+import { ArrowRight, Bot, Check, ChevronDown, Globe2, Lock, Mail, Rocket, Shield, Star, Zap } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useTheme } from '@/contexts/ThemeContext'
 
@@ -9,10 +9,8 @@ function MarketingNav() {
     <header className="fixed inset-x-0 top-0 z-30 border-b border-white/40 bg-white/80 backdrop-blur-xl dark:border-white/10 dark:bg-zinc-950/75">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <Link to="/" className="flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-2xl bg-primary-500 text-white shadow-lg shadow-primary-500/25">
-            <Sparkles size={18} />
-          </div>
-          <span className="text-sm font-semibold text-slate-950 dark:text-white">Apex SaaS</span>
+          <img src="/assets/nexora-logo.png" alt="" className="h-9 w-9 rounded-xl object-contain" />
+          <span className="text-sm font-semibold text-slate-950 dark:text-white">Nexora</span>
         </Link>
         <nav className="hidden items-center gap-6 text-sm text-slate-600 md:flex dark:text-slate-300">
           <Link to="/features">Features</Link>
@@ -42,7 +40,7 @@ function MarketingFooter() {
     <footer className="border-t border-slate-200 bg-white py-10 dark:border-white/10 dark:bg-zinc-950">
       <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 text-sm text-slate-500 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
         <div>
-          <p className="font-semibold text-slate-950 dark:text-white">Apex SaaS</p>
+          <p className="font-semibold text-slate-950 dark:text-white">Nexora</p>
           <p>Support operations, API control, billing, and analytics in one workspace.</p>
         </div>
         <div className="flex flex-wrap gap-4">
@@ -70,7 +68,7 @@ export function HomePage() {
                 Series A-ready customer operations
               </div>
               <h1 className="max-w-4xl text-5xl font-semibold tracking-tight sm:text-6xl lg:text-7xl">
-                Apex SaaS
+                Nexora
               </h1>
               <p className="mt-6 max-w-xl text-lg leading-8 text-slate-600 dark:text-slate-300">
                 A polished control plane for support, billing, API access, AI automation, and workspace intelligence.
@@ -171,7 +169,7 @@ function Sections() {
       </section>
       <section className="mx-auto max-w-5xl px-4 py-16 text-center sm:px-6 lg:px-8">
         <div className="flex justify-center gap-1 text-amber-400">{Array.from({ length: 5 }).map((_, i) => <Star key={i} size={18} fill="currentColor" />)}</div>
-        <p className="mt-5 text-2xl font-medium leading-10">Apex replaced three internal tools and gave our support and platform teams the same source of truth.</p>
+        <p className="mt-5 text-2xl font-medium leading-10">Nexora replaced three internal tools and gave our support and platform teams the same source of truth.</p>
         <p className="mt-4 text-sm text-slate-500">Maya Chen, COO at Northstar</p>
       </section>
       <section className="mx-auto max-w-4xl px-4 pb-20 sm:px-6 lg:px-8">
@@ -191,7 +189,7 @@ export function SimpleMarketingPage({ title, subtitle, kind }: { title: string; 
     <div className="min-h-screen bg-background text-foreground">
       <MarketingNav />
       <main className="mx-auto max-w-5xl px-4 pb-20 pt-32 sm:px-6 lg:px-8">
-        <div className="mb-8 inline-flex rounded-full bg-primary-500/10 px-3 py-1 text-sm font-medium text-primary-500">Apex SaaS</div>
+        <div className="mb-8 inline-flex items-center gap-2 rounded-full bg-primary-500/10 px-3 py-1 text-sm font-medium text-primary-500"><img src="/assets/nexora-logo.png" alt="" className="h-5 w-5 rounded-md object-contain" />Nexora</div>
         <h1 className="text-4xl font-semibold tracking-tight sm:text-6xl">{title}</h1>
         <p className="mt-5 max-w-2xl text-lg leading-8 text-slate-600 dark:text-slate-300">{subtitle}</p>
         <div className="mt-10 grid gap-4 md:grid-cols-3">

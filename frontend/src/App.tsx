@@ -5,7 +5,7 @@ import AnalyticsPage from './pages/AnalyticsPage'
 import AcceptInvitePage from './pages/AcceptInvitePage'
 import AuditLogsPage from './pages/AuditLogsPage'
 import ApiKeyManagement from './pages/ApiKeyManagement'
-import { LoginPage, SignupPage, SimpleAuthPage, VerifyEmailPage } from './pages/AuthPages'
+import { ForgotPasswordPage, LoginPage, ResetPasswordPage, SignupPage, VerifyEmailPage } from './pages/AuthPages'
 import { HomePage, SimpleMarketingPage } from './pages/MarketingPages'
 import { ErrorPage, ProductPage } from './pages/ProductPages'
 import {
@@ -42,14 +42,14 @@ function App() {
       <Route path="/help" element={<SimpleMarketingPage title="Help Center" subtitle="Answers for setup, authentication, billing, integrations, and workspace administration." />} />
       <Route path="/blog" element={<SimpleMarketingPage title="Blog" subtitle="Product updates, engineering notes, support automation patterns, and SaaS operations lessons." />} />
       <Route path="/careers" element={<SimpleMarketingPage title="Careers" subtitle="Join a product-minded team building the control plane for modern software companies." />} />
-      <Route path="/privacy" element={<SimpleMarketingPage title="Privacy Policy" subtitle="How Apex SaaS protects customer data, workspace metadata, and operational records." kind="legal" />} />
-      <Route path="/terms" element={<SimpleMarketingPage title="Terms of Service" subtitle="Plain-language terms for using Apex SaaS in production workspaces." kind="legal" />} />
+      <Route path="/privacy" element={<SimpleMarketingPage title="Privacy Policy" subtitle="How Nexora protects customer data, workspace metadata, and operational records." kind="legal" />} />
+      <Route path="/terms" element={<SimpleMarketingPage title="Terms of Service" subtitle="Plain-language terms for using Nexora in production workspaces." kind="legal" />} />
 
       <Route path="/login" element={<LoginPage />} />
       <Route path="/signup" element={<SignupPage />} />
       <Route path="/select-workspace" element={<WorkspaceSelectorPage />} />
-      <Route path="/forgot-password" element={<SimpleAuthPage title="Forgot password" description="Enter your email and we will send reset instructions if the account exists." />} />
-      <Route path="/reset-password" element={<SimpleAuthPage title="Reset password" description="Verify your email and choose a new password for your workspace account." />} />
+      <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+      <Route path="/reset-password" element={<ResetPasswordPage />} />
       <Route path="/verify-email" element={<VerifyEmailPage />} />
       <Route path="/accept-invite" element={<AcceptInvitePage />} />
 

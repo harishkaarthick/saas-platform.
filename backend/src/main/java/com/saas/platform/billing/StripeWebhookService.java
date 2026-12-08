@@ -1,7 +1,7 @@
 package com.saas.platform.billing;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.saas.platform.outbox.OutboxEvent;
 import com.saas.platform.outbox.OutboxRepository;
 import com.saas.platform.tenant.Tenant;

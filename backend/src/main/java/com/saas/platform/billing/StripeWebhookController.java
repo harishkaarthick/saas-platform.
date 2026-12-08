@@ -1,7 +1,7 @@
 package com.saas.platform.billing;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.stripe.exception.SignatureVerificationException;
 import com.stripe.model.Event;
 import com.stripe.net.Webhook;
@@ -21,8 +21,7 @@ import java.util.Set;
  * Part 2 - Complete Stripe Webhooks.
  *
  * Every request:
- *  1. Verifies the Stripe-Signature header (rejects with 400 on failure - Stripe will not retry
- *     a 400, which is correct: a bad signature is never going to become valid on retry).
+ *  1. Verifies the Stripe-Signature header and rejects malformed or invalid signatures.
  *  2. Checks the {@code processed_events} table for the event id (idempotency / replay protection).
  *  3. Runs the actual handling inside a single DB transaction via {@link StripeWebhookService},
  *     so a crash mid-handler can never leave a half-applied subscription/invoice update.
@@ -57,6 +56,7 @@ public class StripeWebhookController {
 
     private final JdbcTemplate jdbcTemplate;
     private final ObjectMapper objectMapper;
+    private final boolean billingEnabled;
     private final String webhookSecret;
     private final StripeWebhookService webhookService;
     private final TransactionTemplate transactionTemplate;
@@ -64,10 +64,12 @@ public class StripeWebhookController {
     public StripeWebhookController(DataSource dataSource,
                                     ObjectMapper objectMapper,
                                     @Value("${stripe.webhook.secret}") String webhookSecret,
+                                    @Value("${APP_BILLING_ENABLED:true}") boolean billingEnabled,
                                     StripeWebhookService webhookService,
                                     org.springframework.transaction.PlatformTransactionManager transactionManager) {
         this.jdbcTemplate = new JdbcTemplate(dataSource);
         this.objectMapper = objectMapper;
+        this.billingEnabled = billingEnabled;
         this.webhookSecret = webhookSecret;
         this.webhookService = webhookService;
         this.transactionTemplate = new TransactionTemplate(transactionManager);
@@ -77,6 +79,10 @@ public class StripeWebhookController {
     public ResponseEntity<String> handleStripeWebhook(
             @RequestHeader("Stripe-Signature") String signature,
             @RequestBody String payload) {
+        if (!billingEnabled) {
+            return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+                    .body("Billing is temporarily unavailable in this demo");
+        }
 
         Event stripeEvent;
         try {
@@ -137,7 +143,7 @@ public class StripeWebhookController {
             // (claim succeeds when the row doesn't exist OR exists with status='FAILED').
             markStatus(eventId, "FAILED", truncate(e.getMessage(), 2000));
             jdbcTemplate.update("DELETE FROM processed_events WHERE event_id = ? AND status = 'FAILED'", eventId);
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Error: " + e.getMessage());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Webhook processing failed");
         }
     }
 
