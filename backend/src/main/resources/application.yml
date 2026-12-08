@@ -21,7 +21,6 @@ spring:
           time_zone: UTC
   flyway:
     enabled: true
-    url: ${SPRING_FLYWAY_URL:}
     locations: classpath:db/migration
     baseline-on-migrate: true
   data:
