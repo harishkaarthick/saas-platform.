@@ -9,6 +9,8 @@ spring:
   flyway:
     enabled: true
     url: ${SPRING_FLYWAY_URL}
+    user: ${SPRING_FLYWAY_USER}
+    password: ${SPRING_FLYWAY_PASSWORD}
   jpa:
     show-sql: false
   rabbitmq:
