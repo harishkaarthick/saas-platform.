@@ -9,6 +9,7 @@ import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-do
 import { toast } from 'sonner'
 import { z } from 'zod'
 import { api, invitationApi } from '@/lib/api'
+import { verificationTokenFromHash } from '@/lib/verification'
 import { useAuthStore } from '@/store/auth'
 
 const loginSchema = z.object({
@@ -427,10 +428,6 @@ export function VerifyEmailPage() {
       </div>
     </AuthShell>
   )
-}
-
-export function verificationTokenFromHash(hash: string) {
-  return new URLSearchParams(hash.replace(/^#/, '')).get('token') ?? ''
 }
 
 function safeRedirect(value: string | null) {

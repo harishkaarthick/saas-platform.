@@ -9,7 +9,8 @@ const mocks = vi.hoisted(() => ({ post: vi.fn(), toastSuccess: vi.fn(), toastErr
 vi.mock('@/lib/api', () => ({ api: { post: mocks.post }, invitationApi: { get: vi.fn(), accept: vi.fn() } }))
 vi.mock('sonner', () => ({ toast: { success: mocks.toastSuccess, error: mocks.toastError } }))
 
-import { VerifyEmailPage, verificationTokenFromHash } from './AuthPages'
+import { VerifyEmailPage } from './AuthPages'
+import { verificationTokenFromHash } from '@/lib/verification'
 
 describe('verification email flow', () => {
   let host: HTMLDivElement
