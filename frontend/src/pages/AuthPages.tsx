@@ -9,6 +9,7 @@ import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-do
 import { toast } from 'sonner'
 import { z } from 'zod'
 import { api, invitationApi } from '@/lib/api'
+import { verificationTokenFromHash } from '@/lib/verification'
 import { useAuthStore } from '@/store/auth'
 
 const loginSchema = z.object({
@@ -346,9 +347,10 @@ function readPasswordResetToken() {
 
 export function VerifyEmailPage() {
   const [params] = useSearchParams()
+  const location = useLocation()
   const navigate = useNavigate()
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const [signupToken] = useState(() => new URLSearchParams(window.location.hash.replace(/^#/, '')).get('token') ?? '')
+  const signupToken = verificationTokenFromHash(location.hash)
   const email = params.get('email') ?? ''
   const redirect = safeRedirect(params.get('redirect'))
   const invitationToken = tokenFromRedirect(redirect)
@@ -406,7 +408,7 @@ export function VerifyEmailPage() {
           {email && <Field icon={Mail} value={email} readOnly placeholder="Email address" type="email" />}
           <button
             type="button"
-            disabled={isSubmitting || !email || !token}
+            disabled={isSubmitting || !token || (isInvitation && !email)}
             onClick={continueAfterVerification}
             className="flex w-full items-center justify-center gap-2 rounded-2xl bg-primary-500 px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-primary-500/25 disabled:opacity-60"
           >

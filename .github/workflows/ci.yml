@@ -15,7 +15,7 @@ jobs:
       run:
         working-directory: frontend
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -40,12 +40,43 @@ jobs:
       run:
         working-directory: backend
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '21'
           cache: maven
+      - name: Verify Docker is available for Testcontainers
+        run: docker info
       - run: mvn --batch-mode --no-transfer-progress test
+      - name: Verify required integration tests ran without skips
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          import xml.etree.ElementTree as ET
+
+          expected = {
+              "com.saas.platform.auth.AuthControllerIT": 3,
+              "com.saas.platform.auth.AuthWorkflowIT": 6,
+              "com.saas.platform.auth.PasswordResetWorkflowIT": 1,
+              "com.saas.platform.security.SecurityControlsIT": 4,
+              "com.saas.platform.tenant.TenantIsolationFilterIT": 4,
+              "com.saas.platform.organization.OrganizationAuthorizationIT": 2,
+          }
+          reports = pathlib.Path("target/surefire-reports")
+          failures = []
+          for class_name, required_count in expected.items():
+              report = reports / f"TEST-{class_name}.xml"
+              if not report.is_file():
+                  failures.append(f"missing report: {class_name}")
+                  continue
+              suite = ET.parse(report).getroot()
+              counts = {key: int(suite.get(key, "0")) for key in ("tests", "failures", "errors", "skipped")}
+              print(f"{class_name}: {counts}")
+              if counts["tests"] != required_count or counts["skipped"] != 0 or counts["failures"] != 0 or counts["errors"] != 0:
+                  failures.append(f"unexpected test result for {class_name}")
+          if failures:
+              raise SystemExit("; ".join(failures))
+          PY
       - name: Build backend container image
         run: docker build --tag nexora-backend:ci .
